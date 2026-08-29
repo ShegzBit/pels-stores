@@ -3,90 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{% block title %}Pels Stores — Everything, just for you.{% endblock %}</title>
+  <title>{% block title %}Amarante — The Atelier Marketplace{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-<div class="topbar">
-  <div class="offer">Free Delivery on orders over $50! <strong>Shop Now →</strong></div>
-  <div class="toplinks"><span>Help Center</span><span>|</span><span>Track Order</span><span>|</span><span>English⌄</span></div>
-</div>
+<svg class="grain" aria-hidden="true"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noiseFilter)"/></svg>
 
-<header class="header">
-  <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar" title="Toggle categories">☰</button>
-  <a class="logo" href="{{ url_for('public.index') }}">
-    <div class="logo-mark">P</div>
-    <div><h1>Pels<span>Stores</span></h1><small>Everything, just for you.</small></div>
-  </a>
-  <form class="search" id="searchForm" method="get" action="{{ url_for('public.index') }}">
-    <input id="searchInput" name="q" value="{{ q or '' }}" placeholder="Search for products, brands and more..." autocomplete="off">
-    <button type="submit">⌕</button>
-  </form>
-  <div class="header-actions">
-    {% if current_user %}
-      <a class="action" href="{{ url_for('checkout.my_orders') }}" title="Orders">
-        <span class="ico">◯</span><div><b>{{ current_user.name.split(' ')[0] }}</b><small>Orders</small></div>
-      </a>
-      {% if current_user.is_admin %}
-        <a class="action" href="{{ url_for('admin.dashboard') }}"><span class="ico">⚙</span><div><b>Admin</b><small>Dashboard</small></div></a>
-      {% endif %}
-      <a class="action" href="{{ url_for('auth.logout') }}"><span class="ico">→</span><div><b>Logout</b><small>Sign out</small></div></a>
-    {% else %}
-      <a class="action" href="{{ url_for('auth.login') }}"><span class="ico">◯</span><div><b>Account</b><small>Sign in</small></div></a>
-    {% endif %}
-    <a class="action" href="{{ url_for('cart.view_cart') }}">
-      <span class="ico">▢</span><div><b>Cart</b><small>{{ cart_count }} items</small></div>
-      {% if cart_count %}<em class="badge" id="cartCount">{{ cart_count }}</em>{% endif %}
-    </a>
-    {% if not current_user %}
-      <a class="action" href="{{ url_for('auth.register') }}" style="background:var(--gold);padding:8px 14px;border-radius:8px;font-weight:800;color:#332900">Register</a>
-    {% endif %}
-    <button class="toggle-btn mobile-menu" id="mobileToggle" style="display:none">☰</button>
-  </div>
-</header>
-
-<div class="overlay" id="overlay"></div>
-
-<main class="layout">
+<div class="shell">
   <aside class="sidebar" id="sidebar">
-    <div class="side-title">Categories <button class="toggle-btn" id="sidebarToggle" style="width:28px;height:28px;font-size:14px;background:rgba(255,255,255,0.2)">≡</button></div>
-    <a class="cat {% if not category_slug or category_slug=='all' %}active{% endif %}" href="{{ url_for('public.index') }}"><span>All Products</span><b>›</b></a>
-    {% for cat in sidebar_categories %}
-      <a class="cat {% if category_slug==cat.slug %}active{% endif %}" href="{{ url_for('public.index', category=cat.slug) }}">
-        <span>{{ cat.name }}</span><b>{{ cat.product_count() }}</b>
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-mark">A</div>
+        <div class="brand-name">AMARANTE</div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar" title="Toggle categories" style="margin-left:auto">☰</button>
+      </div>
+      <div class="brand-sub">Atelier&nbsp;No.&nbsp;VIII — Est. 2014 — Pels Stores</div>
+    </div>
+
+    <div class="nav-label">The Categories <span style="font-size:9px;color:var(--grey-dim)">{{ sidebar_categories|length }} ateliers</span></div>
+    <nav class="cat-nav" id="catNav">
+      <div class="thread"></div>
+      {% set roman_list = ['I','II','III','IV','V','VI','VII','VIII','IX','X'] %}
+      {% for cat in sidebar_categories %}
+      <a href="{{ url_for('public.index', category=cat.slug) }}" class="cat-link {% if category_slug==cat.slug %}active{% endif %}" data-cat="{{ cat.slug }}">
+        <span class="dot"></span>{{ cat.name }}<span class="idx">{{ roman_list[loop.index0] if loop.index0 < 10 else loop.index }}</span>
       </a>
-    {% endfor %}
-    <div class="member">
-      <div class="crown">MEMBER</div>
-      <h3>Become a Member</h3>
-      <p>Get exclusive deals & extra discounts on Pels Stores.</p>
-      <button class="gold-btn" onclick="showToast('Welcome to Pels Stores Membership!')">Join Now</button>
+      {% endfor %}
+      <a href="{{ url_for('public.index') }}" class="cat-link {% if not category_slug or category_slug=='all' %}active{% endif %}"><span class="dot"></span>All Products<span class="idx">•</span></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="cart-btn" id="cartToggle">
+        <span>Your Selection</span>
+        <span class="n" id="cartCount">{{ cart_count if cart_count else 0 }}</span>
+      </button>
+      <div class="concierge-line"><b>Concierge on call</b><br>Mon–Sat, 9:00–19:00 GMT<br><span style="font-size:10px;color:var(--gold-dim)">{% if current_user %}{{ current_user.name }} • <a href="{{ url_for('auth.logout') }}" style="color:var(--gold)">Sign out</a>{% else %}<a href="{{ url_for('auth.login') }}" style="color:var(--gold)">Sign in</a> • <a href="{{ url_for('auth.register') }}" style="color:var(--gold)">Join</a>{% endif %} {% if current_user and current_user.is_admin %}• <a href="{{ url_for('admin.dashboard') }}" style="color:var(--gold)">Admin</a>{% endif %}</span></div>
     </div>
   </aside>
 
-  <section class="content">
+  <main class="main">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
+        <div style="padding:20px 64px 0">
         {% for cat, msg in messages %}
           <div class="alert alert-{{cat}}">{{ msg }}</div>
         {% endfor %}
+        </div>
       {% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
 
-    <section class="footer-perks">
-      <div class="perk"><div class="perk-icon">✓</div><div><strong>100% Original Products</strong><span>Sourced directly from brands</span></div></div>
-      <div class="perk"><div class="perk-icon">♢</div><div><strong>Best Prices</strong><span>Price match guarantee</span></div></div>
-      <div class="perk"><div class="perk-icon">↻</div><div><strong>Easy Returns</strong><span>30 days return policy</span></div></div>
-      <div class="perk"><div class="perk-icon">♡</div><div><strong>Quality Assurance</strong><span>Premium quality products</span></div></div>
-    </section>
-  </section>
-</main>
+    <footer>
+      <div class="foot-top">
+        <div class="foot-brand">
+          <div class="brand-row"><div class="brand-mark">A</div><div class="brand-name">AMARANTE</div></div>
+          <p>A small marketplace for objects made slowly. Founded 2014 in an old print shop; still run by the same four buyers. Pels Stores curation.</p>
+          <form class="newsletter" id="newsletterForm">
+            <input type="email" placeholder="your@email.com" required>
+            <button type="submit">Subscribe</button>
+          </form>
+          <div class="foot-note" id="newsletterNote"></div>
+        </div>
+        <div class="foot-col">
+          <h4>Categories</h4>
+          {% for cat in sidebar_categories[:5] %}
+          <a href="{{ url_for('public.index', category=cat.slug) }}">{{ cat.name }}</a>
+          {% endfor %}
+          <a href="{{ url_for('public.index') }}">All Products</a>
+        </div>
+        <div class="foot-col">
+          <h4>Company</h4>
+          <a href="#sourcing">How We Choose</a>
+          <a href="{{ url_for('admin.dashboard') if current_user and current_user.is_admin else '#' }}">Workshops</a>
+          <a href="{{ url_for('cart.view_cart') }}">Concierge</a>
+          <a href="#">Returns & Care</a>
+        </div>
+        <div class="foot-col">
+          <h4>Visit</h4>
+          <p>14 Vellum Lane<br>London EC1, UK</p>
+          <p>By appointment,<br>Tue–Sat</p>
+          <p style="color:var(--gold-dim);font-family:var(--mono);font-size:11px">Purple #8802c2 • Gold #f2cb07</p>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Amarante Atelier — Pels Stores. All goods sold as described.</span>
+        <span>Privacy · Terms · Shipping</span>
+      </div>
+    </footer>
+  </main>
+</div>
 
-<footer class="footer">
-  <strong>Pels<span style="color:var(--gold)">Stores</span> © 2026</strong>
-  <span>Everything, just for you. &nbsp; • &nbsp; Secure shopping made beautiful. &nbsp; Purple #8802c2 • Gold #f2cb07</span>
-</footer>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Your Selection</h3>
+    <button class="drawer-close" id="drawerClose">&times;</button>
+  </div>
+  <div class="drawer-list" id="drawerList">
+    <div class="drawer-empty">Nothing selected yet. Browse a category to begin.</div>
+  </div>
+  <div class="drawer-foot">
+    <div class="subtotal-row"><span>Subtotal</span><b id="subtotal">$0</b></div>
+    <a href="{{ url_for('cart.view_cart') }}" class="btn solid" style="width:100%;justify-content:center;text-decoration:none">View Cart & Checkout</a>
+    <div style="text-align:center;margin-top:10px"><a href="{{ url_for('checkout.checkout') }}" style="font-family:var(--mono);font-size:11px;color:var(--gold)">Request Concierge Checkout →</a></div>
+  </div>
+</aside>
 
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>

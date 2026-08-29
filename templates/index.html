@@ -1,162 +1,154 @@
 {% extends "base.html" %}
-{% block title %}Pels Stores — Everything, just for you.{% endblock %}
+{% block title %}Amarante — Pels Stores Atelier{% endblock %}
 {% block content %}
 
-{% if potw %}
-<section class="hero">
-  <div class="hero-content">
-    <span class="pill">★ Product of the Week</span>
-    <h2>{{ potw.name.split(' ')[0] }} <span>{{ potw.name.split(' ')[-1] if ' ' in potw.name else '' }}</span></h2>
-    <h3 style="margin:-10px 0 10px;font-size:16px;font-weight:700;color:var(--gold)">${{ '%.2f'|format(potw.discounted_price) }} {% if potw.is_on_discount %}<s style="color:rgba(255,255,255,0.7);font-size:12px">${{ '%.2f'|format(potw.price) }}</s> -{{ potw.discount_percent|int }}%{% endif %}</h3>
-    <p>{{ potw.description or potw.details or 'Top selling product of the week — curated for you.' }}</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a href="{{ url_for('public.product_detail', slug=potw.slug) }}" class="shop" style="display:inline-block;text-decoration:none;color:#2e2700">Shop Now →</a>
-      {% if not potw.is_out_of_stock %}
-      <form method="post" action="{{ url_for('cart.add_to_cart') }}"><input type="hidden" name="product_id" value="{{ potw.id }}"><input type="hidden" name="quantity" value="1"><button class="shop" style="background:white;color:var(--purple)">Add to Cart</button></form>
-      {% else %}
-      <span style="background:#dc3545;color:white;padding:10px 14px;border-radius:8px;font-weight:800;font-size:12px">Out of Stock</span>
-      {% endif %}
-    </div>
-    <div style="margin-top:10px;font-size:10px;opacity:.75">{% if potw.is_potw_override %}Admin Pick{% else %}Automated by sales{% endif %} • {{ potw.stock_quantity }} in stock • {{ potw.category.name }}</div>
-  </div>
-  <div class="hero-product" style="overflow:hidden;border-radius:16px;background:rgba(255,255,255,0.12)">
-    {% if potw.primary_image %}
-      <img src="{{ url_for('static', filename='uploads/' ~ potw.primary_image.filename) }}" alt="{{ potw.name }}" style="width:100%;height:100%;object-fit:cover;transform:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.3))">
+<section class="hero" id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow two"></div>
+  <div class="hero-inner">
+    <div class="eyebrow">A Marketplace, Assembled by Hand — Pels Stores Atelier</div>
+    {% if potw %}
+      <h1>{{ potw.name.split(' ')[0] }} <em>{{ potw.name.split(' ')[-1] if ' ' in potw.name else 'Atelier' }}</em><br>the way <em>a collector</em><br>assembles a room.</h1>
+      <p class="lede">{{ potw.description or potw.details or "Eight categories, each sourced from workshops we've visited ourselves. No algorithm decided what's here — a person did." }} — <span style="color:var(--gold)">${{ '%.2f'|format(potw.discounted_price) }}{% if potw.is_on_discount %} <s style="color:var(--grey-dim);font-size:13px">${{ '%.2f'|format(potw.price) }}</s>{% endif %} • {{ potw.category.name }}</span></p>
+      <div class="hero-actions">
+        <a href="#featured" class="btn solid">Browse the Lots</a>
+        <a href="{{ url_for('public.product_detail', slug=potw.slug) }}" class="btn ghost">View Lot — {{ potw.name }}</a>
+      </div>
     {% else %}
-      <div class="headphone" style="font-size:22px;text-align:center;padding:10px">{{ potw.name }}</div>
-      <div class="watch" style="right:12px;top:20px;font-size:10px;background:var(--gold);color:#2e2700;padding:4px 8px;border-radius:6px">{% if potw.is_on_discount %}-{{ potw.discount_percent|int }}%{% endif %}</div>
-      <div class="shoe" style="left:20px;bottom:20px;font-size:14px;color:white;opacity:.9">{{ potw.category.name }}</div>
+      <h1>A collection assembled<br>the way <em>a collector</em><br>assembles a room.</h1>
+      <p class="lede">Eight categories, each sourced from workshops we've visited ourselves. No algorithm decided what's here — a person did, and stands behind every listing.</p>
+      <div class="hero-actions">
+        <a href="#featured" class="btn solid">Browse the Lots</a>
+        <a href="#sourcing" class="btn ghost">How We Choose</a>
+      </div>
     {% endif %}
   </div>
-  <div class="hero-dots"><i class="active"></i><i></i><i></i><i></i></div>
-</section>
-{% else %}
-<section class="hero">
-  <div class="hero-content">
-    <span class="pill">Mega Sale</span>
-    <h2>Big Deals.<br><span>Bigger Savings.</span></h2>
-    <p>Up to 60% OFF on top brands. Limited time offers. Shop now!</p>
-    <a class="shop" href="#products" style="display:inline-block;text-decoration:none;color:#2e2700">Shop Now →</a>
+  <div class="marquee">
+    <div class="marquee-track" id="marqueeTrack">
+      {% for cat in categories %}<span>{{ cat.name }} Atelier</span>{% endfor %}{% for cat in categories %}<span>{{ cat.name }} Atelier</span>{% endfor %}
+    </div>
   </div>
-  <div class="hero-product"><div class="headphone">AUDIO</div><div class="watch">WATCH</div><div class="shoe">SHOE</div></div>
-  <div class="hero-dots"><i class="active"></i><i></i><i></i><i></i></div>
-</section>
-{% endif %}
-
-<section class="services">
-  <div class="service"><div class="sicon">→</div><div><strong>Free Shipping</strong><span>On orders over $50</span></div></div>
-  <div class="service"><div class="sicon">↻</div><div><strong>30-Day Returns</strong><span>Hassle free returns</span></div></div>
-  <div class="service"><div class="sicon">✓</div><div><strong>Secure Payment</strong><span>100% secure checkout</span></div></div>
-  <div class="service"><div class="sicon">?</div><div><strong>24/7 Support</strong><span>We are here to help</span></div></div>
 </section>
 
-<div style="margin-top:18px" class="filters-bar">
-  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1">
-    <select name="category" onchange="this.form.submit()">
-      <option value="all">All Categories</option>
-      {% for c in categories %}
-      <option value="{{ c.slug }}" {% if category_slug==c.slug %}selected{% endif %}>{{ c.name }}</option>
+<section class="featured" id="featured" data-reveal>
+  <div class="section-head">
+    <div>
+      <h2>This Week's Lots</h2>
+      <p class="section-desc">A rotating shortlist, pulled across every category — the pieces our buyers would take home first. Pels Stores curation.</p>
+    </div>
+    <div class="count">04 SELECTED • {% if potw %}POTW: {{ potw.name }}{% endif %}</div>
+  </div>
+  <div class="lots" id="lotsGrid">
+    {% set featured_products = [] %}
+    {% if potw %}{% set _ = featured_products.append(potw) %}{% endif %}
+    {% for p in products %}
+      {% if not potw or p.id != potw.id %}
+        {% if featured_products|length < 4 %}{% set _ = featured_products.append(p) %}{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% set romans = ['I','II','III','IV'] %}
+    {% for f in featured_products %}
+    <div class="lot">
+      <div class="lot-num">LOT — {{ romans[loop.index0] }}</div>
+      <div class="lot-icon">
+        {% if f.primary_image %}
+          <img src="{{ url_for('static', filename='uploads/' ~ f.primary_image.filename) }}" alt="{{ f.name }}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--gold-line)">
+        {% else %}
+          <svg viewBox="0 0 100 100" width="56" height="56"><circle cx="50" cy="50" r="26" fill="none" stroke="var(--gold)" stroke-width="1.3"/><circle cx="50" cy="50" r="18" fill="none" stroke="var(--gold)" stroke-width="1"/></svg>
+        {% endif %}
+      </div>
+      <div class="lot-name"><a href="{{ url_for('public.product_detail', slug=f.slug) }}" style="color:var(--ivory)">{{ f.name }}</a></div>
+      <div class="lot-meta">{{ f.category.name }} · {{ f.description[:60] if f.description else f.details[:60] if f.details else 'Atelier selected' }}</div>
+      <div class="lot-foot">
+        <span class="price">${{ '%.2f'|format(f.discounted_price) }} {% if f.is_on_discount %}<span class="old" style="color:var(--grey-dim);text-decoration:line-through;font-size:12px">${{ '%.2f'|format(f.price) }}</span>{% endif %}</span>
+        {% if not f.is_out_of_stock %}
+        <form method="post" action="{{ url_for('cart.add_to_cart') }}" style="margin:0"><input type="hidden" name="product_id" value="{{ f.id }}"><input type="hidden" name="quantity" value="1"><button class="add-btn" type="submit">Add to Selection</button></form>
+        {% else %}
+        <span style="font-family:var(--mono);font-size:10px;color:var(--grey-dim)">Out of Stock</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div id="categoriesRoot">
+  {% set roman_list = ['I','II','III','IV','V','VI','VII','VIII','IX','X'] %}
+  {% set icon_map = {'Clothings':'coat','Home Appliances':'lamp','Office Ware':'art','Bags':'bag','Accessories':'ring','School Tools':'art','Electronics':'watch','Baby Products':'bottle','Others':'decanter'} %}
+  {% for cat in categories %}
+  <section class="cat-section" id="{{ cat.slug }}" data-reveal>
+    <div class="cat-head">
+      <div class="cat-icon-wrap">
+        {% if cat.products and cat.products[0].primary_image %}
+          <img src="{{ url_for('static', filename='uploads/' ~ cat.products[0].primary_image.filename) }}" alt="{{ cat.name }}" style="width:64px;height:64px;object-fit:cover;border-radius:4px">
+        {% else %}
+          <svg viewBox="0 0 100 100" width="64" height="64"><circle cx="50" cy="50" r="26" fill="none" stroke="var(--gold)" stroke-width="1.3"/></svg>
+        {% endif %}
+      </div>
+      <div class="cat-head-text">
+        <div class="roman">CATEGORY {{ roman_list[loop.index0] if loop.index0 < 10 else loop.index }}</div>
+        <h2>{{ cat.name }}</h2>
+        <p>{{ cat.products[0].description[:120] if cat.products and cat.products[0].description else 'Sourced from workshops we have visited ourselves — small batches, hand-finished, noted plainly.' }} — {{ cat.product_count() }} atelier pieces.</p>
+      </div>
+      <a href="{{ url_for('public.index', category=cat.slug) }}" class="btn ghost" style="align-self:center">View Atelier →</a>
+    </div>
+    <div class="ledger">
+      {% set row_romans = ['I','II','III','IV','V','VI','VII','VIII','IX','X'] %}
+      {% for p in cat.products[:3] %}
+      <div class="row">
+        <div class="plate-n">{{ row_romans[loop.index0] }}</div>
+        <div>
+          <div class="p-name"><a href="{{ url_for('public.product_detail', slug=p.slug) }}" style="color:var(--ivory)">{{ p.name }}</a></div>
+          <div class="p-desc">{{ p.description[:80] if p.description else p.details[:80] if p.details else 'Hand-finished, small batch' }}</div>
+        </div>
+        <div class="material">{% if p.specs %}{{ p.specs[0].value }}{% else %}{{ p.category.name }}{% endif %}</div>
+        <div class="r-price">${{ '%.2f'|format(p.discounted_price) }}{% if p.is_on_discount %}<div style="font-size:10px;color:var(--grey-dim);text-decoration:line-through">${{ '%.2f'|format(p.price) }}</div>{% endif %}</div>
+        <div style="text-align:right;">
+          {% if not p.is_out_of_stock %}
+          <form method="post" action="{{ url_for('cart.add_to_cart') }}"><input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="quantity" value="1"><button class="add-btn" type="submit">Add to Selection</button></form>
+          {% else %}
+          <span style="font-family:var(--mono);font-size:10px;color:var(--grey-dim)">Out</span>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="row"><div class="plate-n">—</div><div><div class="p-name">No lots yet</div><div class="p-desc">This atelier awaits new arrivals.</div></div><div class="material">—</div><div class="r-price">—</div><div></div></div>
       {% endfor %}
-    </select>
-    <select name="sort" onchange="this.form.submit()">
-      <option value="">Sort: Newest</option>
-      <option value="price_asc" {% if sort=='price_asc'%}selected{% endif %}>Price Low → High</option>
-      <option value="price_desc" {% if sort=='price_desc'%}selected{% endif %}>Price High → Low</option>
-      <option value="discount" {% if sort=='discount'%}selected{% endif %}>Discount</option>
-      <option value="newest" {% if sort=='newest'%}selected{% endif %}>Newest</option>
-    </select>
-    <input type="number" step="0.01" name="min_price" placeholder="Min $" value="{{ min_price or '' }}" style="width:90px">
-    <input type="number" step="0.01" name="max_price" placeholder="Max $" value="{{ max_price or '' }}" style="width:90px">
-    <input type="hidden" name="q" value="{{ q or '' }}">
-    <button class="btn-purple" type="submit" style="padding:8px 14px">Filter</button>
-    <a href="{{ url_for('public.index') }}" class="btn-outline" style="padding:8px 14px;font-size:12px">Clear</a>
-  </form>
+    </div>
+  </section>
+  {% endfor %}
 </div>
 
-<section class="section" id="products">
-  <div class="flash">
-    <div class="flash-title">Flash Deals</div>
-    <div class="timer">Ends in:
-      <div class="timebox"><b id="hours">02</b><small>Hours</small></div> :
-      <div class="timebox"><b id="mins">45</b><small>Mins</small></div> :
-      <div class="timebox"><b id="secs">30</b><small>Secs</small></div>
+<section class="sourcing" id="sourcing" data-reveal>
+  <div class="eyebrow">Our Standards — Pels Stores</div>
+  <h2 style="font-family:var(--serif); font-weight:400; font-size:clamp(28px,3.4vw,42px);">How We Choose What's Here</h2>
+  <div class="sourcing-grid">
+    <div class="sourcing-item">
+      <div class="num">01</div>
+      <h3>We visit the workshop first</h3>
+      <p>Before anything is listed, someone from Pels Stores has stood in the room where it's made. We don't carry a maker we haven't met.</p>
     </div>
-    <span style="margin-left:auto;color:var(--muted);font-size:11px">{{ pagination.total if pagination else products|length }} products</span>
-    <a href="#" style="margin-left:12px;color:var(--purple);font-weight:800;font-size:10px">View All Deals →</a>
-  </div>
-
-  {% if products %}
-  <div class="products">
-    {% for p in products %}
-    <article class="product">
-      {% if p.is_on_discount %}<span class="discount">-{{ p.discount_percent|int }}%</span>{% endif %}
-      {% if p.is_out_of_stock %}<span class="discount" style="left:auto;right:9px;background:#dc3545">Out</span>{% endif %}
-      <a href="{{ url_for('public.product_detail', slug=p.slug) }}" class="product-img">
-        {% if p.primary_image %}
-          <img src="{{ url_for('static', filename='uploads/' ~ p.primary_image.filename) }}" alt="{{ p.name }}">
-        {% else %}
-          <span style="font-size:28px;color:var(--purple-soft)">▦</span>
-        {% endif %}
-      </a>
-      <div class="product-name"><a href="{{ url_for('public.product_detail', slug=p.slug) }}" style="color:inherit">{{ p.name }}</a></div>
-      <div style="font-size:9px;color:var(--muted);margin:0 2px">{{ p.category.name }} • {{ p.stock_quantity }} in stock</div>
-      <div class="price">${{ '%.2f'|format(p.discounted_price) }} {% if p.is_on_discount %}<span class="old">${{ '%.2f'|format(p.price) }}</span>{% endif %}</div>
-      <div class="stars">★★★★★ <span style="color:#888">(42)</span></div>
-      {% if not p.is_out_of_stock %}
-      <form method="post" action="{{ url_for('cart.add_to_cart') }}"><input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="quantity" value="1"><button class="cart-btn" onclick="showToast('{{ p.name }} added to cart')">Add to Cart</button></form>
-      {% else %}
-      <button class="cart-btn" disabled style="opacity:.5;cursor:not-allowed">Out of Stock</button>
-      {% endif %}
-    </article>
-    {% endfor %}
-  </div>
-
-  {% if pagination and pagination.pages > 1 %}
-  <div class="pagination">
-    {% if pagination.has_prev %}<a href="{{ url_for('public.index', page=pagination.prev_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">‹ Prev</a>{% endif %}
-    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-      {% if page_num %}{% if page_num==pagination.page %}<span class="active">{{ page_num }}</span>{% else %}<a href="{{ url_for('public.index', page=page_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">{{ page_num }}</a>{% endif %}{% else %}<span>…</span>{% endif %}
-    {% endfor %}
-    {% if pagination.has_next %}<a href="{{ url_for('public.index', page=pagination.next_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">Next ›</a>{% endif %}
-  </div>
-  {% endif %}
-  {% else %}
-  <div style="text-align:center;padding:40px;background:white;border-radius:14px;border:1px solid var(--line)">
-    <h3 style="color:var(--purple)">No products found</h3>
-    <p style="color:var(--muted);font-size:13px">Try adjusting filters.</p>
-    <a href="{{ url_for('public.index') }}" class="btn-purple" style="display:inline-block;margin-top:12px">View All</a>
-  </div>
-  {% endif %}
-</section>
-
-<section class="section">
-  <div class="section-head"><h2>Best Selling Categories</h2><a href="#">View All →</a></div>
-  <div class="categories">
-    {% for cat in categories[:5] %}
-    <a class="category" href="{{ url_for('public.index', category=cat.slug) }}">
-      {% set cat_prod = cat.products[0] if cat.products else None %}
-      {% if cat_prod and cat_prod.primary_image %}
-        <img src="{{ url_for('static', filename='uploads/' ~ cat_prod.primary_image.filename) }}" alt="{{ cat.name }}">
-      {% else %}
-        <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=700&q=85" alt="{{ cat.name }}">
-      {% endif %}
-      <div class="category-info"><strong>{{ cat.name }}</strong><small>{{ cat.product_count() }} items</small></div>
-    </a>
-    {% endfor %}
+    <div class="sourcing-item">
+      <div class="num">02</div>
+      <h3>We carry what we'd keep</h3>
+      <p>Every buyer holds a small veto. If a piece wouldn't earn a place in their own home, it doesn't earn one here. Product of the Week is chosen by revenue and curator override.</p>
+    </div>
+    <div class="sourcing-item">
+      <div class="num">03</div>
+      <h3>We list the flaws, too</h3>
+      <p>Hand-finished goods vary. A wobble in a hand-blown glass or a knot in raw linen is noted plainly in specs and details, not photographed away.</p>
+    </div>
   </div>
 </section>
 
-<section class="section banners">
-  <article class="banner">
-    <h2>New Arrivals</h2><p>Check out the latest trends of the season.</p>
-    <button onclick="showToast('Exploring new arrivals...')">Explore Now</button>
-    <div class="banner-art">✦</div>
-  </article>
-  <article class="banner gold">
-    <h2>Up to 60% OFF</h2><p>On shoes & sneakers. Limited time only!</p>
-    <button onclick="showToast('Showing sneaker deals...')">Shop Now</button>
-    <div class="banner-art">◆</div>
-  </article>
-</section>
+{% if pagination and pagination.pages > 1 %}
+<div style="padding:40px 64px;display:flex;justify-content:center" class="pagination">
+  {% if pagination.has_prev %}<a href="{{ url_for('public.index', page=pagination.prev_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">‹ Prev</a>{% endif %}
+  {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if page_num %}{% if page_num==pagination.page %}<span class="active">{{ page_num }}</span>{% else %}<a href="{{ url_for('public.index', page=page_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">{{ page_num }}</a>{% endif %}{% else %}<span>…</span>{% endif %}
+  {% endfor %}
+  {% if pagination.has_next %}<a href="{{ url_for('public.index', page=pagination.next_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">Next ›</a>{% endif %}
+</div>
+{% endif %}
 
 {% endblock %}
