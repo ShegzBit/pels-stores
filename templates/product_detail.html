@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - Pels Stores{% endblock %}
+{% block content %}
+<div style="margin-bottom:14px"><a href="{{ url_for('public.index') }}">← Back to products</a> / {{ product.category.name }} / <strong>{{ product.name }}</strong></div>
+
+<div class="detail-grid">
+  <div>
+    {% if product.images %}
+      {% for img in product.images %}
+        <img src="{{ url_for('static', filename='uploads/' ~ img.filename) }}" class="detail-img" style="margin-bottom:10px" alt="{{ product.name }}">
+      {% endfor %}
+    {% else %}
+      <div class="detail-img" style="display:flex;align-items:center;justify-content:center;background:var(--purple-bg);font-size:4rem;color:var(--purple-light)">▦</div>
+    {% endif %}
+  </div>
+  <div>
+    <div style="display:inline-block;background:var(--purple);color:white;padding:4px 10px;border-radius:8px;font-size:0.75rem;font-weight:700">{{ product.category.name }}</div>
+    {% if product.is_potw_override %}<span style="background:var(--gold);padding:4px 10px;border-radius:8px;font-weight:800;font-size:0.75rem">★ PRODUCT OF THE WEEK</span>{% endif %}
+    <h1 style="margin:12px 0 8px;color:var(--purple)">{{ product.name }}</h1>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <span style="font-size:1.6rem;font-weight:800;color:var(--purple)">${{ '%.2f'|format(product.discounted_price) }}</span>
+      {% if product.is_on_discount %}
+        <s style="color:var(--muted)">${{ '%.2f'|format(product.price) }}</s>
+        <span style="background:var(--gold);padding:4px 10px;border-radius:8px;font-weight:800">-{{ product.discount_percent|int }}% until {{ product.discount_expiry.strftime('%Y-%m-%d') if product.discount_expiry else '—' }}</span>
+      {% endif %}
+    </div>
+    <div style="margin-bottom:10px">
+      {% if product.is_out_of_stock %}
+        <span style="background:#dc3545;color:white;padding:6px 12px;border-radius:8px;font-weight:700">Out of Stock</span>
+      {% else %}
+        <span style="background:#d1e7dd;color:#0f5132;padding:6px 12px;border-radius:8px;font-weight:700">{{ product.stock_quantity }} in stock</span>
+      {% endif %}
+    </div>
+    <p style="color:var(--muted);margin:12px 0">{{ product.description }}</p>
+    {% if product.details %}
+    <div style="background:var(--purple-bg);padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px">
+      <strong style="color:var(--purple)">Product Details:</strong><br>{{ product.details }}
+    </div>
+    {% endif %}
+
+    {% if product.specs %}
+    <h3 style="color:var(--purple);margin-top:12px">Specifications</h3>
+    <table class="spec-table">
+      {% for s in product.specs %}
+      <tr><th>{{ s.key }}</th><td>{{ s.value }}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+
+    {% if not product.is_out_of_stock %}
+    <form method="post" action="{{ url_for('cart.add_to_cart') }}" style="display:flex;gap:10px;align-items:center;margin-top:18px">
+      <input type="hidden" name="product_id" value="{{ product.id }}">
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" class="btn-outline" data-qty-minus="qty-input">−</button>
+        <input id="qty-input" type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" style="width:70px;text-align:center;padding:10px;border:1px solid var(--border);border-radius:10px">
+        <button type="button" class="btn-outline" data-qty-plus="qty-input">+</button>
+      </div>
+      <button class="btn-gold" style="flex:1">Add to Cart</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if related %}
+<h3 style="margin:24px 0 12px;color:var(--purple)">Related Products</h3>
+<div class="product-grid">
+  {% for p in related %}
+  <div class="card">
+    <div class="card-img">
+      {% if p.primary_image %}<img src="{{ url_for('static', filename='uploads/' ~ p.primary_image.filename) }}" alt="{{ p.name }}">{% else %}<div class="card-placeholder">▦</div>{% endif %}
+      {% if p.is_on_discount %}<span class="badge-discount">-{{ p.discount_percent|int }}%</span>{% endif %}
+    </div>
+    <div class="card-body">
+      <div class="card-cat">{{ p.category.name }}</div>
+      <div class="card-title"><a href="{{ url_for('public.product_detail', slug=p.slug) }}" style="color:inherit">{{ p.name }}</a></div>
+      <div class="card-price"><span class="price">${{ '%.2f'|format(p.discounted_price) }}</span></div>
+      <a href="{{ url_for('public.product_detail', slug=p.slug) }}" class="btn-outline" style="text-align:center;padding:8px">View</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

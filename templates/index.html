@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Pels Stores — Everything, just for you.{% endblock %}
+{% block content %}
+
+{% if potw %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="pill">★ Product of the Week</span>
+    <h2>{{ potw.name.split(' ')[0] }} <span>{{ potw.name.split(' ')[-1] if ' ' in potw.name else '' }}</span></h2>
+    <h3 style="margin:-10px 0 10px;font-size:16px;font-weight:700;color:var(--gold)">${{ '%.2f'|format(potw.discounted_price) }} {% if potw.is_on_discount %}<s style="color:rgba(255,255,255,0.7);font-size:12px">${{ '%.2f'|format(potw.price) }}</s> -{{ potw.discount_percent|int }}%{% endif %}</h3>
+    <p>{{ potw.description or potw.details or 'Top selling product of the week — curated for you.' }}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="{{ url_for('public.product_detail', slug=potw.slug) }}" class="shop" style="display:inline-block;text-decoration:none;color:#2e2700">Shop Now →</a>
+      {% if not potw.is_out_of_stock %}
+      <form method="post" action="{{ url_for('cart.add_to_cart') }}"><input type="hidden" name="product_id" value="{{ potw.id }}"><input type="hidden" name="quantity" value="1"><button class="shop" style="background:white;color:var(--purple)">Add to Cart</button></form>
+      {% else %}
+      <span style="background:#dc3545;color:white;padding:10px 14px;border-radius:8px;font-weight:800;font-size:12px">Out of Stock</span>
+      {% endif %}
+    </div>
+    <div style="margin-top:10px;font-size:10px;opacity:.75">{% if potw.is_potw_override %}Admin Pick{% else %}Automated by sales{% endif %} • {{ potw.stock_quantity }} in stock • {{ potw.category.name }}</div>
+  </div>
+  <div class="hero-product" style="overflow:hidden;border-radius:16px;background:rgba(255,255,255,0.12)">
+    {% if potw.primary_image %}
+      <img src="{{ url_for('static', filename='uploads/' ~ potw.primary_image.filename) }}" alt="{{ potw.name }}" style="width:100%;height:100%;object-fit:cover;transform:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.3))">
+    {% else %}
+      <div class="headphone" style="font-size:22px;text-align:center;padding:10px">{{ potw.name }}</div>
+      <div class="watch" style="right:12px;top:20px;font-size:10px;background:var(--gold);color:#2e2700;padding:4px 8px;border-radius:6px">{% if potw.is_on_discount %}-{{ potw.discount_percent|int }}%{% endif %}</div>
+      <div class="shoe" style="left:20px;bottom:20px;font-size:14px;color:white;opacity:.9">{{ potw.category.name }}</div>
+    {% endif %}
+  </div>
+  <div class="hero-dots"><i class="active"></i><i></i><i></i><i></i></div>
+</section>
+{% else %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="pill">Mega Sale</span>
+    <h2>Big Deals.<br><span>Bigger Savings.</span></h2>
+    <p>Up to 60% OFF on top brands. Limited time offers. Shop now!</p>
+    <a class="shop" href="#products" style="display:inline-block;text-decoration:none;color:#2e2700">Shop Now →</a>
+  </div>
+  <div class="hero-product"><div class="headphone">AUDIO</div><div class="watch">WATCH</div><div class="shoe">SHOE</div></div>
+  <div class="hero-dots"><i class="active"></i><i></i><i></i><i></i></div>
+</section>
+{% endif %}
+
+<section class="services">
+  <div class="service"><div class="sicon">→</div><div><strong>Free Shipping</strong><span>On orders over $50</span></div></div>
+  <div class="service"><div class="sicon">↻</div><div><strong>30-Day Returns</strong><span>Hassle free returns</span></div></div>
+  <div class="service"><div class="sicon">✓</div><div><strong>Secure Payment</strong><span>100% secure checkout</span></div></div>
+  <div class="service"><div class="sicon">?</div><div><strong>24/7 Support</strong><span>We are here to help</span></div></div>
+</section>
+
+<div style="margin-top:18px" class="filters-bar">
+  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1">
+    <select name="category" onchange="this.form.submit()">
+      <option value="all">All Categories</option>
+      {% for c in categories %}
+      <option value="{{ c.slug }}" {% if category_slug==c.slug %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort" onchange="this.form.submit()">
+      <option value="">Sort: Newest</option>
+      <option value="price_asc" {% if sort=='price_asc'%}selected{% endif %}>Price Low → High</option>
+      <option value="price_desc" {% if sort=='price_desc'%}selected{% endif %}>Price High → Low</option>
+      <option value="discount" {% if sort=='discount'%}selected{% endif %}>Discount</option>
+      <option value="newest" {% if sort=='newest'%}selected{% endif %}>Newest</option>
+    </select>
+    <input type="number" step="0.01" name="min_price" placeholder="Min $" value="{{ min_price or '' }}" style="width:90px">
+    <input type="number" step="0.01" name="max_price" placeholder="Max $" value="{{ max_price or '' }}" style="width:90px">
+    <input type="hidden" name="q" value="{{ q or '' }}">
+    <button class="btn-purple" type="submit" style="padding:8px 14px">Filter</button>
+    <a href="{{ url_for('public.index') }}" class="btn-outline" style="padding:8px 14px;font-size:12px">Clear</a>
+  </form>
+</div>
+
+<section class="section" id="products">
+  <div class="flash">
+    <div class="flash-title">Flash Deals</div>
+    <div class="timer">Ends in:
+      <div class="timebox"><b id="hours">02</b><small>Hours</small></div> :
+      <div class="timebox"><b id="mins">45</b><small>Mins</small></div> :
+      <div class="timebox"><b id="secs">30</b><small>Secs</small></div>
+    </div>
+    <span style="margin-left:auto;color:var(--muted);font-size:11px">{{ pagination.total if pagination else products|length }} products</span>
+    <a href="#" style="margin-left:12px;color:var(--purple);font-weight:800;font-size:10px">View All Deals →</a>
+  </div>
+
+  {% if products %}
+  <div class="products">
+    {% for p in products %}
+    <article class="product">
+      {% if p.is_on_discount %}<span class="discount">-{{ p.discount_percent|int }}%</span>{% endif %}
+      {% if p.is_out_of_stock %}<span class="discount" style="left:auto;right:9px;background:#dc3545">Out</span>{% endif %}
+      <a href="{{ url_for('public.product_detail', slug=p.slug) }}" class="product-img">
+        {% if p.primary_image %}
+          <img src="{{ url_for('static', filename='uploads/' ~ p.primary_image.filename) }}" alt="{{ p.name }}">
+        {% else %}
+          <span style="font-size:28px;color:var(--purple-soft)">▦</span>
+        {% endif %}
+      </a>
+      <div class="product-name"><a href="{{ url_for('public.product_detail', slug=p.slug) }}" style="color:inherit">{{ p.name }}</a></div>
+      <div style="font-size:9px;color:var(--muted);margin:0 2px">{{ p.category.name }} • {{ p.stock_quantity }} in stock</div>
+      <div class="price">${{ '%.2f'|format(p.discounted_price) }} {% if p.is_on_discount %}<span class="old">${{ '%.2f'|format(p.price) }}</span>{% endif %}</div>
+      <div class="stars">★★★★★ <span style="color:#888">(42)</span></div>
+      {% if not p.is_out_of_stock %}
+      <form method="post" action="{{ url_for('cart.add_to_cart') }}"><input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="quantity" value="1"><button class="cart-btn" onclick="showToast('{{ p.name }} added to cart')">Add to Cart</button></form>
+      {% else %}
+      <button class="cart-btn" disabled style="opacity:.5;cursor:not-allowed">Out of Stock</button>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  {% if pagination and pagination.pages > 1 %}
+  <div class="pagination">
+    {% if pagination.has_prev %}<a href="{{ url_for('public.index', page=pagination.prev_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">‹ Prev</a>{% endif %}
+    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if page_num %}{% if page_num==pagination.page %}<span class="active">{{ page_num }}</span>{% else %}<a href="{{ url_for('public.index', page=page_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">{{ page_num }}</a>{% endif %}{% else %}<span>…</span>{% endif %}
+    {% endfor %}
+    {% if pagination.has_next %}<a href="{{ url_for('public.index', page=pagination.next_num, q=q, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}">Next ›</a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div style="text-align:center;padding:40px;background:white;border-radius:14px;border:1px solid var(--line)">
+    <h3 style="color:var(--purple)">No products found</h3>
+    <p style="color:var(--muted);font-size:13px">Try adjusting filters.</p>
+    <a href="{{ url_for('public.index') }}" class="btn-purple" style="display:inline-block;margin-top:12px">View All</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>Best Selling Categories</h2><a href="#">View All →</a></div>
+  <div class="categories">
+    {% for cat in categories[:5] %}
+    <a class="category" href="{{ url_for('public.index', category=cat.slug) }}">
+      {% set cat_prod = cat.products[0] if cat.products else None %}
+      {% if cat_prod and cat_prod.primary_image %}
+        <img src="{{ url_for('static', filename='uploads/' ~ cat_prod.primary_image.filename) }}" alt="{{ cat.name }}">
+      {% else %}
+        <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=700&q=85" alt="{{ cat.name }}">
+      {% endif %}
+      <div class="category-info"><strong>{{ cat.name }}</strong><small>{{ cat.product_count() }} items</small></div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section banners">
+  <article class="banner">
+    <h2>New Arrivals</h2><p>Check out the latest trends of the season.</p>
+    <button onclick="showToast('Exploring new arrivals...')">Explore Now</button>
+    <div class="banner-art">✦</div>
+  </article>
+  <article class="banner gold">
+    <h2>Up to 60% OFF</h2><p>On shoes & sneakers. Limited time only!</p>
+    <button onclick="showToast('Showing sneaker deals...')">Shop Now</button>
+    <div class="banner-art">◆</div>
+  </article>
+</section>
+
+{% endblock %}

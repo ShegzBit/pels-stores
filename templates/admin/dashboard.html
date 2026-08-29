@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1 style="color:var(--purple)">Admin Dashboard</h1>
+<div class="admin-grid" style="margin-top:16px">
+  <div class="stat-card"><div style="color:var(--muted);font-size:0.85rem">Products</div><div style="font-size:1.6rem;font-weight:800">{{ total_products }}</div></div>
+  <div class="stat-card gold"><div style="color:var(--muted);font-size:0.85rem">Orders</div><div style="font-size:1.6rem;font-weight:800">{{ total_orders }}</div></div>
+  <div class="stat-card" style="border-left-color:#dc3545"><div style="color:var(--muted);font-size:0.85rem">Pending</div><div style="font-size:1.6rem;font-weight:800">{{ pending_orders }}</div></div>
+  <div class="stat-card"><div style="color:var(--muted);font-size:0.85rem">Low Stock (≤5)</div><div style="font-size:1.6rem;font-weight:800">{{ low_stock }}</div></div>
+  <div class="stat-card gold"><div style="color:var(--muted);font-size:0.85rem">Customers</div><div style="font-size:1.6rem;font-weight:800">{{ total_users }}</div></div>
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+  <a href="{{ url_for('admin.products') }}" class="btn-purple">Manage Products</a>
+  <a href="{{ url_for('admin.categories') }}" class="btn-outline">Manage Categories</a>
+  <a href="{{ url_for('admin.orders') }}" class="btn-outline">View Orders</a>
+  <a href="{{ url_for('admin.users') }}" class="btn-gold">Manage Users/Admins</a>
+  <a href="{{ url_for('admin.new_product') }}" class="btn-gold">+ Add Product</a>
+</div>
+
+<h3 style="color:var(--purple)">Recent Orders</h3>
+{% if recent_orders %}
+<table class="cart-table">
+  <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+  <tbody>
+    {% for o in recent_orders %}
+    <tr><td><a href="{{ url_for('admin.order_detail', oid=o.id) }}">#{{ o.id }}</a></td><td>{{ o.customer_name }}</td><td>${{ '%.2f'|format(o.total) }}</td><td>{{ o.status }}</td><td>{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p style="color:var(--muted)">No orders yet.</p>{% endif %}
+{% endblock %}

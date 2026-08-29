@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin Categories{% endblock %}
+{% block content %}
+<h1 style="color:var(--purple)">Categories</h1>
+<p style="color:var(--muted)">Categories are customizable, not fixed. Seeded defaults can be renamed or removed (if no products). Add new categories here.</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+  <div style="background:white;padding:16px;border-radius:12px;border:1px solid var(--border)">
+    <h3 style="color:var(--purple)">Add Category</h3>
+    <form method="post">
+      <input type="hidden" name="action" value="create">
+      <div class="form-group"><label>Name</label><input name="name" required placeholder="e.g. Toys"></div>
+      <button class="btn-gold">Create</button>
+    </form>
+  </div>
+
+  <div style="background:white;padding:16px;border-radius:12px;border:1px solid var(--border)">
+    <h3 style="color:var(--purple)">Categories List</h3>
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border)">Name</th><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border)">Slug</th><th style="padding:6px;border-bottom:1px solid var(--border)">Products</th><th style="padding:6px;border-bottom:1px solid var(--border)">Actions</th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td style="padding:6px;border-bottom:1px solid var(--border)">
+            <form method="post" style="display:flex;gap:6px">
+              <input type="hidden" name="action" value="rename"><input type="hidden" name="category_id" value="{{ c.id }}">
+              <input name="new_name" value="{{ c.name }}" style="padding:6px;border:1px solid var(--border);border-radius:6px;flex:1">
+              <button class="btn-outline" style="padding:4px 8px">Rename</button>
+            </form>
+          </td>
+          <td style="padding:6px;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--muted)">{{ c.slug }}</td>
+          <td style="padding:6px;border-bottom:1px solid var(--border);text-align:center">{{ c.product_count() }}</td>
+          <td style="padding:6px;border-bottom:1px solid var(--border)">
+            <form method="post" onsubmit="return confirm('Delete {{ c.name }}?')">
+              <input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="{{ c.id }}">
+              <button style="background:#dc3545;color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<style>@media(max-width:800px){ div[style*="grid-template-columns"]{grid-template-columns:1fr !important} }</style>
+{% endblock %}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Pels Stores — Everything, just for you.{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="topbar">
+  <div class="offer">Free Delivery on orders over $50! <strong>Shop Now →</strong></div>
+  <div class="toplinks"><span>Help Center</span><span>|</span><span>Track Order</span><span>|</span><span>English⌄</span></div>
+</div>
+
+<header class="header">
+  <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar" title="Toggle categories">☰</button>
+  <a class="logo" href="{{ url_for('public.index') }}">
+    <div class="logo-mark">P</div>
+    <div><h1>Pels<span>Stores</span></h1><small>Everything, just for you.</small></div>
+  </a>
+  <form class="search" id="searchForm" method="get" action="{{ url_for('public.index') }}">
+    <input id="searchInput" name="q" value="{{ q or '' }}" placeholder="Search for products, brands and more..." autocomplete="off">
+    <button type="submit">⌕</button>
+  </form>
+  <div class="header-actions">
+    {% if current_user %}
+      <a class="action" href="{{ url_for('checkout.my_orders') }}" title="Orders">
+        <span class="ico">◯</span><div><b>{{ current_user.name.split(' ')[0] }}</b><small>Orders</small></div>
+      </a>
+      {% if current_user.is_admin %}
+        <a class="action" href="{{ url_for('admin.dashboard') }}"><span class="ico">⚙</span><div><b>Admin</b><small>Dashboard</small></div></a>
+      {% endif %}
+      <a class="action" href="{{ url_for('auth.logout') }}"><span class="ico">→</span><div><b>Logout</b><small>Sign out</small></div></a>
+    {% else %}
+      <a class="action" href="{{ url_for('auth.login') }}"><span class="ico">◯</span><div><b>Account</b><small>Sign in</small></div></a>
+    {% endif %}
+    <a class="action" href="{{ url_for('cart.view_cart') }}">
+      <span class="ico">▢</span><div><b>Cart</b><small>{{ cart_count }} items</small></div>
+      {% if cart_count %}<em class="badge" id="cartCount">{{ cart_count }}</em>{% endif %}
+    </a>
+    {% if not current_user %}
+      <a class="action" href="{{ url_for('auth.register') }}" style="background:var(--gold);padding:8px 14px;border-radius:8px;font-weight:800;color:#332900">Register</a>
+    {% endif %}
+    <button class="toggle-btn mobile-menu" id="mobileToggle" style="display:none">☰</button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<main class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-title">Categories <button class="toggle-btn" id="sidebarToggle" style="width:28px;height:28px;font-size:14px;background:rgba(255,255,255,0.2)">≡</button></div>
+    <a class="cat {% if not category_slug or category_slug=='all' %}active{% endif %}" href="{{ url_for('public.index') }}"><span>All Products</span><b>›</b></a>
+    {% for cat in sidebar_categories %}
+      <a class="cat {% if category_slug==cat.slug %}active{% endif %}" href="{{ url_for('public.index', category=cat.slug) }}">
+        <span>{{ cat.name }}</span><b>{{ cat.product_count() }}</b>
+      </a>
+    {% endfor %}
+    <div class="member">
+      <div class="crown">MEMBER</div>
+      <h3>Become a Member</h3>
+      <p>Get exclusive deals & extra discounts on Pels Stores.</p>
+      <button class="gold-btn" onclick="showToast('Welcome to Pels Stores Membership!')">Join Now</button>
+    </div>
+  </aside>
+
+  <section class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{cat}}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+
+    <section class="footer-perks">
+      <div class="perk"><div class="perk-icon">✓</div><div><strong>100% Original Products</strong><span>Sourced directly from brands</span></div></div>
+      <div class="perk"><div class="perk-icon">♢</div><div><strong>Best Prices</strong><span>Price match guarantee</span></div></div>
+      <div class="perk"><div class="perk-icon">↻</div><div><strong>Easy Returns</strong><span>30 days return policy</span></div></div>
+      <div class="perk"><div class="perk-icon">♡</div><div><strong>Quality Assurance</strong><span>Premium quality products</span></div></div>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">
+  <strong>Pels<span style="color:var(--gold)">Stores</span> © 2026</strong>
+  <span>Everything, just for you. &nbsp; • &nbsp; Secure shopping made beautiful. &nbsp; Purple #8802c2 • Gold #f2cb07</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

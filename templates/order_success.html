@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Order Success{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:40px;background:white;border-radius:16px;border:1px solid var(--border);max-width:700px;margin:20px auto">
+  <div style="font-size:3rem">✅</div>
+  <h1 style="color:var(--purple)">Order Placed Successfully!</h1>
+  <p>Order <strong>#{{ order.id }}</strong> has been received.</p>
+  <p style="color:var(--muted)">A structured email has been sent to the business (and a confirmation to {{ order.email }}). Business will contact you at {{ order.phone or order.email }}.</p>
+  <div style="background:var(--purple-bg);padding:14px;border-radius:10px;text-align:left;margin:18px 0;border:1px solid var(--border)">
+    <div><strong>Customer:</strong> {{ order.customer_name }} ({{ order.email }})</div>
+    <div><strong>Address:</strong> {{ order.shipping_address }}</div>
+    <div><strong>Total:</strong> ${{ '%.2f'|format(order.total) }} • <strong>Status:</strong> {{ order.status }}</div>
+  </div>
+  <a href="{{ url_for('public.index') }}" class="btn-purple">Continue Shopping</a>
+  <a href="{{ url_for('checkout.my_orders') }}" class="btn-outline" style="margin-left:8px">View My Orders</a>
+  <a href="{{ url_for('checkout.order_detail', order_id=order.id) }}" class="btn-gold" style="margin-left:8px">View Order Detail</a>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Login - Pels Stores{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h2>Login</h2>
+  <form method="post">
+    <input type="hidden" name="next" value="{{ request.args.get('next','') }}">
+    <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+    <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+    <button class="btn-purple" style="width:100%">Login</button>
+  </form>
+  <p style="margin-top:12px;text-align:center">No account? <a href="{{ url_for('auth.register', next=request.args.get('next','')) }}">Register</a></p>
+  <p style="font-size:0.8rem;color:var(--muted);text-align:center">Admin: admin@gmail.com / Passw0rd</p>
+</div>
+{% endblock %}

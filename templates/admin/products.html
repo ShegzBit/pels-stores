@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Admin Products{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <h1 style="color:var(--purple)">Products</h1>
+  <a href="{{ url_for('admin.new_product') }}" class="btn-gold">+ New Product</a>
+</div>
+<form method="get" style="margin:12px 0;display:flex;gap:8px"><input name="q" value="{{ q }}" placeholder="Search by name..." style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px"><button class="btn-purple">Search</button></form>
+
+<table class="cart-table">
+  <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Discount</th><th>Stock</th><th>POTW</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for p in products %}
+    <tr>
+      <td>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="width:44px;height:44px;background:var(--purple-bg);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+            {% if p.primary_image %}<img src="{{ url_for('static', filename='uploads/' ~ p.primary_image.filename) }}" style="width:100%;height:100%;object-fit:cover">{% else %}▦{% endif %}
+          </div>
+          <a href="{{ url_for('public.product_detail', slug=p.slug) }}" style="font-weight:700">{{ p.name }}</a>
+        </div>
+      </td>
+      <td>{{ p.category.name }}</td>
+      <td>${{ '%.2f'|format(p.price) }}</td>
+      <td>{% if p.is_on_discount %}<span style="background:var(--gold);padding:3px 8px;border-radius:8px;font-weight:700">{{ p.discount_percent|int }}% until {{ p.discount_expiry.strftime('%Y-%m-%d') if p.discount_expiry else '' }}</span>{% else %}—{% endif %}</td>
+      <td>{% if p.is_out_of_stock %}<span style="background:#dc3545;color:white;padding:3px 8px;border-radius:8px">Out</span>{% else %}{{ p.stock_quantity }}{% endif %}</td>
+      <td>{% if p.is_potw_override %}★{% else %}—{% endif %}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a href="{{ url_for('admin.edit_product', pid=p.id) }}" class="btn-outline" style="padding:4px 8px;font-size:0.8rem">Edit</a>
+          <form method="post" action="{{ url_for('admin.toggle_stock', pid=p.id) }}"><button class="btn-outline" style="padding:4px 8px;font-size:0.8rem">Toggle Stock</button></form>
+          <form method="post" action="{{ url_for('admin.delete_product', pid=p.id) }}" onsubmit="return confirm('Delete {{ p.name }}?')"><button style="background:#dc3545;color:white;border:none;padding:4px 8px;border-radius:8px;cursor:pointer">Delete</button></form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if not products %}<p style="color:var(--muted);margin-top:12px">No products.</p>{% endif %}
+{% endblock %}

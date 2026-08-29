@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<h1 style="color:var(--purple)">My Orders</h1>
+{% if not orders %}
+<p style="margin-top:12px;color:var(--muted)">No orders yet. <a href="{{ url_for('public.index') }}">Shop now</a></p>
+{% else %}
+<table class="cart-table" style="margin-top:14px">
+  <thead><tr><th>ID</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td><strong>#{{ o.id }}</strong></td>
+      <td>{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>${{ '%.2f'|format(o.total) }}</td>
+      <td><span style="padding:4px 10px;border-radius:8px;font-weight:700;background:var(--gold)">{{ o.status }}</span></td>
+      <td><a href="{{ url_for('checkout.order_detail', order_id=o.id) }}" class="btn-outline" style="padding:6px 12px">View</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
