@@ -1,32 +1,77 @@
 {% extends "base.html" %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<h1 style="color:var(--purple)">Admin Dashboard</h1>
-<div class="admin-grid" style="margin-top:16px">
-  <div class="stat-card"><div style="color:var(--muted);font-size:0.85rem">Products</div><div style="font-size:1.6rem;font-weight:800">{{ total_products }}</div></div>
-  <div class="stat-card gold"><div style="color:var(--muted);font-size:0.85rem">Orders</div><div style="font-size:1.6rem;font-weight:800">{{ total_orders }}</div></div>
-  <div class="stat-card" style="border-left-color:#dc3545"><div style="color:var(--muted);font-size:0.85rem">Pending</div><div style="font-size:1.6rem;font-weight:800">{{ pending_orders }}</div></div>
-  <div class="stat-card"><div style="color:var(--muted);font-size:0.85rem">Low Stock (≤5)</div><div style="font-size:1.6rem;font-weight:800">{{ low_stock }}</div></div>
-  <div class="stat-card gold"><div style="color:var(--muted);font-size:0.85rem">Customers</div><div style="font-size:1.6rem;font-weight:800">{{ total_users }}</div></div>
-</div>
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div class="eyebrow">Atelier — Admin</div>
+    <h1>Dashboard</h1>
+    <p>Overview of the atelier — products, orders, stock and customers at a glance.</p>
+  </div>
 
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-  <a href="{{ url_for('admin.products') }}" class="btn-purple">Manage Products</a>
-  <a href="{{ url_for('admin.categories') }}" class="btn-outline">Manage Categories</a>
-  <a href="{{ url_for('admin.orders') }}" class="btn-outline">View Orders</a>
-  <a href="{{ url_for('admin.users') }}" class="btn-gold">Manage Users/Admins</a>
-  <a href="{{ url_for('admin.new_product') }}" class="btn-gold">+ Add Product</a>
-</div>
+  <div class="admin-grid" style="margin-top:8px">
+    <div class="stat-card"><div style="color:var(--grey-dim);font-size:0.8rem; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.08em">Products</div><div style="font-size:1.7rem;font-weight:800; color:var(--ivory); margin-top:6px">{{ total_products }}</div></div>
+    <div class="stat-card gold"><div style="color:var(--grey-dim);font-size:0.8rem; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.08em">Orders</div><div style="font-size:1.7rem;font-weight:800; color:var(--ivory); margin-top:6px">{{ total_orders }}</div></div>
+    <div class="stat-card" style="border-left-color:#dc3545"><div style="color:var(--grey-dim);font-size:0.8rem; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.08em">Pending</div><div style="font-size:1.7rem;font-weight:800; color:var(--ivory); margin-top:6px">{{ pending_orders }}</div></div>
+    <div class="stat-card"><div style="color:var(--grey-dim);font-size:0.8rem; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.08em">Low Stock (≤5)</div><div style="font-size:1.7rem;font-weight:800; color:var(--ivory); margin-top:6px">{{ low_stock }}</div></div>
+    <div class="stat-card gold"><div style="color:var(--grey-dim);font-size:0.8rem; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.08em">Customers</div><div style="font-size:1.7rem;font-weight:800; color:var(--ivory); margin-top:6px">{{ total_users }}</div></div>
+    <div class="stat-card" style="border-left-color:var(--gold)"><div style="color:var(--grey-dim);font-size:0.8rem; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.08em">Inquiries {% if unread_inquiries %}<span style="background:var(--gold); color:var(--void); padding:1px 6px; border-radius:10px; font-size:10px; vertical-align:middle">{{ unread_inquiries }} new</span>{% endif %}</div><div style="font-size:1.7rem;font-weight:800; color:var(--ivory); margin-top:6px">{{ total_inquiries }}</div><a href="{{ url_for('admin.inquiries') }}" style="font-family:var(--mono); font-size:11px; color:var(--gold-dim); margin-top:6px; display:inline-block">View inbox →</a></div>
+  </div>
 
-<h3 style="color:var(--purple)">Recent Orders</h3>
-{% if recent_orders %}
-<table class="cart-table">
-  <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
-  <tbody>
-    {% for o in recent_orders %}
-    <tr><td><a href="{{ url_for('admin.order_detail', oid=o.id) }}">#{{ o.id }}</a></td><td>{{ o.customer_name }}</td><td>${{ '%.2f'|format(o.total) }}</td><td>{{ o.status }}</td><td>{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}<p style="color:var(--muted)">No orders yet.</p>{% endif %}
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 28px">
+    <a href="{{ url_for('admin.products') }}" class="btn-purple">Manage Products</a>
+    <a href="{{ url_for('admin.categories') }}" class="btn-outline">Manage Categories</a>
+    <a href="{{ url_for('admin.orders') }}" class="btn-outline">View Orders</a>
+    <a href="{{ url_for('admin.inquiries') }}" class="btn-outline" style="border-color:var(--gold-line)">Inquiries {% if unread_inquiries %}({{ unread_inquiries }}){% endif %}</a>
+    <a href="{{ url_for('admin.users') }}" class="btn-gold">Manage Users/Admins</a>
+    <a href="{{ url_for('admin.new_product') }}" class="btn-gold">+ Add Product</a>
+  </div>
+
+  <h3 style="font-family:var(--serif); font-weight:500; font-size:19px; color:var(--ivory); margin-bottom:14px; display:flex; align-items:center; gap:10px"><span style="width:20px; height:1px; background:var(--gold-dim); display:inline-block"></span> Recent Orders</h3>
+  {% if recent_orders %}
+  <div class="admin-table-wrap">
+    <table class="cart-table">
+      <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr><td><a href="{{ url_for('admin.order_detail', oid=o.id) }}" style="color:var(--gold); font-family:var(--mono); font-weight:600">#{{ o.id }}</a></td><td>{{ o.customer_name }}</td><td style="font-family:var(--mono)">${{ '%.2f'|format(o.total) }}</td><td><span style="background:var(--gold);color:var(--void);padding:3px 8px;border-radius:20px;font-weight:700; font-family:var(--mono); font-size:11px; text-transform:uppercase">{{ o.status }}</span></td><td style="font-family:var(--mono); font-size:0.78rem; color:var(--grey-dim)">{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-empty" style="min-height:28vh; width:100%; max-width:none; margin:12px 0">
+    <div class="eyebrow" style="color:var(--gold-dim)">No orders yet</div>
+    <div class="admin-empty-icon" style="width:44px; height:44px; font-size:18px">✦</div>
+    <h3 style="font-size:18px">The ledger is quiet</h3>
+    <p style="font-size:13px">Recent orders will appear here once customers check out.</p>
+  </div>
+  {% endif %}
+
+  <h3 style="font-family:var(--serif); font-weight:500; font-size:19px; color:var(--ivory); margin:28px 0 14px; display:flex; align-items:center; gap:10px"><span style="width:20px; height:1px; background:var(--gold-dim); display:inline-block"></span> Recent Inquiries</h3>
+  {% if recent_inquiries %}
+  <div class="admin-table-wrap">
+    <table class="cart-table">
+      <thead><tr><th>Date</th><th>Product</th><th>From</th><th>Question</th></tr></thead>
+      <tbody>
+        {% for iq in recent_inquiries %}
+        <tr>
+          <td style="font-family:var(--mono); font-size:0.78rem; color:var(--grey-dim)">{{ iq.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><a href="{{ url_for('admin.inquiry_detail', qid=iq.id) }}" style="font-family:var(--serif); color:var(--ivory)">{{ iq.product.name if iq.product else 'Deleted product' }}</a> {% if not iq.is_read %}<span style="background:var(--gold); color:var(--void); padding:1px 6px; border-radius:10px; font-family:var(--mono); font-size:10px; font-weight:700">NEW</span>{% endif %}</td>
+          <td style="font-size:13px">{{ iq.name }} <span style="color:var(--grey-dim); font-family:var(--mono); font-size:11px">{{ iq.email or iq.whatsapp }}</span></td>
+          <td style="font-size:13px; color:var(--grey); max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis"><a href="{{ url_for('admin.inquiry_detail', qid=iq.id) }}" style="color:var(--grey)">{{ iq.question[:70] }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:10px"><a href="{{ url_for('admin.inquiries') }}" style="font-family:var(--mono); font-size:11px; color:var(--gold)">View all inquiries →</a></div>
+  {% else %}
+  <div class="admin-empty" style="min-height:22vh; width:100%; max-width:none; margin:12px 0; padding:28px 22px">
+    <div class="eyebrow" style="color:var(--gold-dim)">No inquiries yet</div>
+    <div class="admin-empty-icon" style="width:44px; height:44px; font-size:18px">◯</div>
+    <h3 style="font-size:18px">No questions yet</h3>
+    <p style="font-size:13px">Customer questions from product pages will appear here.</p>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}

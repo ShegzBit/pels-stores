@@ -1,71 +1,89 @@
 {% extends "base.html" %}
 {% block title %}{% if product %}Edit {{ product.name }}{% else %}New Product{% endif %}{% endblock %}
 {% block content %}
-<h1 style="color:var(--purple)">{% if product %}Edit Product{% else %}New Product{% endif %}</h1>
-<form method="post" enctype="multipart/form-data" style="background:white;padding:18px;border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);margin-top:12px">
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-    <div class="form-group"><label>Name *</label><input name="name" value="{{ product.name if product else '' }}" required></div>
-    <div class="form-group"><label>Category *</label>
-      <select name="category_id" required>
-        {% for c in categories %}<option value="{{ c.id }}" {% if product and product.category_id==c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
-      </select>
-    </div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
-    <div class="form-group"><label>Price *</label><input type="number" step="0.01" name="price" value="{{ product.price if product else '' }}" required></div>
-    <div class="form-group"><label>Stock Quantity</label><input type="number" name="stock_quantity" value="{{ product.stock_quantity if product else 0 }}"></div>
-    <div class="form-group"><label>Discount %</label><input type="number" step="0.01" name="discount_percent" value="{{ product.discount_percent if product else 0 }}"></div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-    <div class="form-group"><label>Discount Expiry</label><input type="datetime-local" name="discount_expiry" value="{{ product.discount_expiry.strftime('%Y-%m-%dT%H:%M') if product and product.discount_expiry else '' }}"></div>
-    <div class="form-group" style="display:flex;gap:14px;align-items:flex-end">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="is_potw_override" {% if product and product.is_potw_override %}checked{% endif %}> Set as Product of the Week (override)</label>
-      <div class="form-group" style="flex:1"><label>POTW Until</label><input type="datetime-local" name="potw_override_until" value="{{ product.potw_override_until.strftime('%Y-%m-%dT%H:%M') if product and product.potw_override_until else '' }}"></div>
-    </div>
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div class="eyebrow">Atelier — Admin</div>
+    <h1>{% if product %}Edit Product{% else %}New Product{% endif %}</h1>
+    <p>{% if product %}Update details, pricing, specs and images. Changes are live once saved.{% else %}Add a new lot to the atelier. Name, category and price are required; everything else can be refined later.{% endif %}</p>
   </div>
 
-  <div class="form-group"><label>Description</label><textarea name="description" rows="3">{{ product.description if product else '' }}</textarea></div>
-  <div class="form-group"><label>Product Details (dimensions, weight, etc.)</label><textarea name="details" rows="2">{{ product.details if product else '' }}</textarea></div>
-
-  <h3 style="color:var(--purple);margin:12px 0 8px">Specifications (key-value)</h3>
-  <div id="specs">
-    {% if product and product.specs %}
-      {% for s in product.specs %}
-      <div style="display:flex;gap:8px;margin-bottom:6px"><input name="spec_key_{{loop.index0}}" value="{{ s.key }}" placeholder="Key" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px"><input name="spec_value_{{loop.index0}}" value="{{ s.value }}" placeholder="Value" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px"></div>
-      {% endfor %}
-    {% endif %}
-    {% for i in range(3) %}
-    <div style="display:flex;gap:8px;margin-bottom:6px"><input name="spec_key_new{{i}}" placeholder="Key (e.g. Material)" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px"><input name="spec_value_new{{i}}" placeholder="Value (e.g. Cotton)" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px"></div>
-    {% endfor %}
-  </div>
-  <button type="button" class="btn-outline" style="margin-top:6px" onclick="addSpec()">+ Add Spec</button>
-
-  <h3 style="color:var(--purple);margin:14px 0 8px">Images (up to 5)</h3>
-  {% if product and product.images %}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      {% for img in product.images %}
-      <div style="position:relative;width:100px;height:100px;border:1px solid var(--border);border-radius:8px;overflow:hidden">
-        <img src="{{ url_for('static', filename='uploads/' ~ img.filename) }}" style="width:100%;height:100%;object-fit:cover">
-        <label style="position:absolute;bottom:0;left:0;right:0;background:rgba(220,53,69,0.9);color:white;font-size:0.7rem;padding:2px;text-align:center;cursor:pointer"><input type="checkbox" name="delete_image_{{ img.id }}"> Delete</label>
+  <form method="post" enctype="multipart/form-data" class="admin-card" style="display:flex; flex-direction:column; gap:22px; margin-top:8px">
+    <!-- Row 1: Name + Category -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+      <div class="form-group" style="margin-bottom:0"><label>Name *</label><input name="name" value="{{ product.name if product else '' }}" required placeholder="e.g. Loom Throw — Natural"></div>
+      <div class="form-group" style="margin-bottom:0"><label>Category *</label>
+        <select name="category_id" required style="background:var(--void); border:1px solid var(--gold-line); color:var(--ivory); padding:12px 14px; border-radius:2px; font-family:var(--sans); font-size:13.5px; width:100%">
+          {% for c in categories %}<option value="{{ c.id }}" {% if product and product.category_id==c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
       </div>
-      {% endfor %}
     </div>
-  {% endif %}
-  {% for i in range(5) %}
-  <div class="form-group"><label>Image {{ i+1 }} {% if i==0 %}(primary){% endif %}</label><input type="file" name="image_{{i}}" accept="image/*"></div>
-  {% endfor %}
 
-  <div style="display:flex;gap:10px;margin-top:16px">
-    <button class="btn-gold" type="submit" style="padding:12px 20px">{% if product %}Update{% else %}Create{% endif %} Product</button>
-    <a href="{{ url_for('admin.products') }}" class="btn-outline">Cancel</a>
-  </div>
-</form>
+    <!-- Row 2: Price / Stock / Discount -->
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px">
+      <div class="form-group" style="margin-bottom:0"><label>Price *</label><input type="number" step="0.01" name="price" value="{{ product.price if product else '' }}" required placeholder="0.00"></div>
+      <div class="form-group" style="margin-bottom:0"><label>Stock Quantity</label><input type="number" name="stock_quantity" value="{{ product.stock_quantity if product else 0 }}" placeholder="0"></div>
+      <div class="form-group" style="margin-bottom:0"><label>Discount %</label><input type="number" step="0.01" name="discount_percent" value="{{ product.discount_percent if product else 0 }}" placeholder="0"></div>
+    </div>
+
+    <!-- Row 3: Discount expiry / POTW -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+      <div class="form-group" style="margin-bottom:0"><label>Discount Expiry</label><input type="datetime-local" name="discount_expiry" value="{{ product.discount_expiry.strftime('%Y-%m-%dT%H:%M') if product and product.discount_expiry else '' }}"></div>
+      <div style="display:flex; gap:20px; align-items:flex-end">
+        <label style="display:flex; gap:8px; align-items:center; font-family:var(--sans); font-size:13px; color:var(--grey); cursor:pointer; white-space:nowrap; padding-bottom:12px"><input type="checkbox" name="is_potw_override" {% if product and product.is_potw_override %}checked{% endif %} style="width:16px; height:16px; accent-color:var(--gold)"> Set as Product of the Week</label>
+        <div class="form-group" style="flex:1; margin-bottom:0"><label>POTW Until</label><input type="datetime-local" name="potw_override_until" value="{{ product.potw_override_until.strftime('%Y-%m-%dT%H:%M') if product and product.potw_override_until else '' }}"></div>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:0"><label>Description</label><textarea name="description" rows="3" placeholder="Short editorial description shown on cards and detail…">{{ product.description if product else '' }}</textarea></div>
+    <div class="form-group" style="margin-bottom:0"><label>Product Details <span style="text-transform:none; letter-spacing:0; color:var(--grey-dim); font-weight:400">(dimensions, weight, care, etc.)</span></label><textarea name="details" rows="2" placeholder="e.g. 140×200 cm · Loom-woven cotton · Dry clean only">{{ product.details if product else '' }}</textarea></div>
+
+    <div style="border-top:1px solid var(--gold-line); padding-top:20px">
+      <h3 style="font-family:var(--serif); font-weight:500; font-size:17px; color:var(--ivory); margin-bottom:14px; display:flex; align-items:center; gap:10px"><span style="width:20px; height:1px; background:var(--gold-dim); display:inline-block"></span> Specifications <span style="font-family:var(--mono); font-size:11px; color:var(--grey-dim); font-weight:400">(key — value)</span></h3>
+      <div id="specs" style="display:flex; flex-direction:column; gap:8px">
+        {% if product and product.specs %}
+          {% for s in product.specs %}
+          <div style="display:flex;gap:10px"><input name="spec_key_{{loop.index0}}" value="{{ s.key }}" placeholder="Key (e.g. Material)" style="flex:1;padding:12px 14px;background:var(--void);border:1px solid var(--gold-line);border-radius:2px;color:var(--ivory);font-size:13px"><input name="spec_value_{{loop.index0}}" value="{{ s.value }}" placeholder="Value (e.g. Cotton)" style="flex:1;padding:12px 14px;background:var(--void);border:1px solid var(--gold-line);border-radius:2px;color:var(--ivory);font-size:13px"></div>
+          {% endfor %}
+        {% endif %}
+        {% for i in range(3) %}
+        <div style="display:flex;gap:10px"><input name="spec_key_new{{i}}" placeholder="Key (e.g. Material)" style="flex:1;padding:12px 14px;background:var(--void);border:1px solid var(--gold-line);border-radius:2px;color:var(--ivory);font-size:13px"><input name="spec_value_new{{i}}" placeholder="Value (e.g. Cotton)" style="flex:1;padding:12px 14px;background:var(--void);border:1px solid var(--gold-line);border-radius:2px;color:var(--ivory);font-size:13px"></div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn-outline" style="margin-top:14px; font-size:11px" onclick="addSpec()">+ Add Spec</button>
+    </div>
+
+    <div style="border-top:1px solid var(--gold-line); padding-top:20px">
+      <h3 style="font-family:var(--serif); font-weight:500; font-size:17px; color:var(--ivory); margin-bottom:14px; display:flex; align-items:center; gap:10px"><span style="width:20px; height:1px; background:var(--gold-dim); display:inline-block"></span> Images <span style="font-family:var(--mono); font-size:11px; color:var(--grey-dim); font-weight:400">up to 5 · first is primary</span></h3>
+      {% if product and product.images %}
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+          {% for img in product.images %}
+          <div style="position:relative;width:110px;height:110px;border:1px solid var(--gold-line);border-radius:2px;overflow:hidden; background:var(--void)">
+            <img src="{{ url_for('static', filename='uploads/' ~ img.filename) }}" style="width:100%;height:100%;object-fit:cover">
+            <label style="position:absolute;bottom:0;left:0;right:0;background:rgba(20,10,26,0.92);color:#e07a7a;font-size:0.7rem;padding:5px;text-align:center;cursor:pointer; font-family:var(--mono); border-top:1px solid rgba(220,53,69,0.3)"><input type="checkbox" name="delete_image_{{ img.id }}"> Delete</label>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
+        {% for i in range(5) %}
+        <div class="form-group" style="margin-bottom:0"><label>Image {{ i+1 }} {% if i==0 %}<span style="color:var(--gold)">(primary)</span>{% endif %}</label><input type="file" name="image_{{i}}" accept="image/*" style="padding:10px 12px"></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px; border-top:1px solid var(--gold-line); padding-top:20px; flex-wrap:wrap">
+      <button class="btn-gold" type="submit" style="padding:13px 24px; font-size:12px">{% if product %}Update Product{% else %}Create Product{% endif %}</button>
+      <a href="{{ url_for('admin.products') }}" class="btn-outline" style="padding:13px 24px; font-size:12px; display:inline-flex; align-items:center">Cancel</a>
+    </div>
+  </form>
+</div>
 <script>
 let specIdx=100;
 function addSpec(){
   const d=document.createElement('div');
-  d.style.display='flex';d.style.gap='8px';d.style.marginBottom='6px';
-  d.innerHTML=`<input name="spec_key_${specIdx}" placeholder="Key" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px"><input name="spec_value_${specIdx}" placeholder="Value" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:8px">`;
+  d.style.display='flex';d.style.gap='10px';
+  d.innerHTML=`<input name="spec_key_${specIdx}" placeholder="Key" style="flex:1;padding:12px 14px;background:var(--void);border:1px solid var(--gold-line);border-radius:2px;color:var(--ivory);font-size:13px"><input name="spec_value_${specIdx}" placeholder="Value" style="flex:1;padding:12px 14px;background:var(--void);border:1px solid var(--gold-line);border-radius:2px;color:var(--ivory);font-size:13px">`;
   document.getElementById('specs').appendChild(d);
   specIdx++;
 }

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Admin Inquiries{% endblock %}
+{% block content %}
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div class="eyebrow">Atelier — Admin • Inbox</div>
+    <h1>Customer Inquiries</h1>
+    <p>Questions asked from product pages. Reply directly via email or WhatsApp, then mark as read or archive.</p>
+  </div>
+
+  <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px">
+    <input name="q" value="{{ q }}" placeholder="Search name, email, WhatsApp, question or product…" style="flex:1; min-width:220px; padding:12px 14px; background:var(--void); border:1px solid var(--gold-line); border-radius:2px; color:var(--ivory); font-family:var(--sans); font-size:13.5px">
+    <select name="status" style="padding:12px 14px; background:var(--void); border:1px solid var(--gold-line); border-radius:2px; color:var(--ivory); font-family:var(--mono); font-size:12px">
+      <option value="all" {% if status=='all' %}selected{% endif %}>All (active)</option>
+      <option value="unread" {% if status=='unread' %}selected{% endif %}>Unread</option>
+      <option value="read" {% if status=='read' %}selected{% endif %}>Read</option>
+      <option value="archived" {% if status=='archived' %}selected{% endif %}>Archived</option>
+    </select>
+    <button class="btn-purple">Filter</button>
+    {% if q or status!='all' %}<a href="{{ url_for('admin.inquiries') }}" class="btn-outline" style="padding:12px 16px; display:inline-flex; align-items:center">Clear</a>{% endif %}
+  </form>
+
+  {% if not inquiries %}
+  <div class="admin-empty">
+    <div class="eyebrow" style="color:var(--gold-dim); letter-spacing:0.16em">No inquiries</div>
+    <div class="admin-empty-icon">◯</div>
+    <h3>No questions yet</h3>
+    <p>{% if q or status!='all' %}No inquiries match your filter{% if q %} for “{{ q }}”{% endif %}. Try clearing filters.{% else %}When customers ask about a lot via the product page, their name, contact and question will appear here with the product and timestamp.{% endif %}</p>
+    <a href="{{ url_for('admin.products') }}" class="btn-outline" style="padding:10px 18px; font-size:11px; margin-top:6px">View Products</a>
+  </div>
+  {% else %}
+  <div class="admin-table-wrap">
+    <table class="cart-table" style="min-width:760px">
+      <thead><tr><th style="white-space:nowrap">Date</th><th>Product</th><th>From</th><th>Contact</th><th>Question</th><th></th></tr></thead>
+      <tbody>
+        {% for iq in inquiries %}
+        <tr style="{% if not iq.is_read and not iq.is_archived %}background:rgba(242,203,7,0.04){% endif %}">
+          <td style="white-space:nowrap; font-family:var(--mono); font-size:11px; color:var(--grey-dim)">{{ iq.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            {% if iq.product %}
+            <div style="display:flex; gap:8px; align-items:center">
+              <div style="width:36px; height:36px; background:var(--void); border:1px solid var(--gold-line); border-radius:2px; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center">
+                {% if iq.product.primary_image %}<img src="{{ url_for('static', filename='uploads/' ~ iq.product.primary_image.filename) }}" style="width:100%; height:100%; object-fit:cover">{% else %}<span style="color:var(--gold-dim)">▦</span>{% endif %}
+              </div>
+              <a href="{{ url_for('public.product_detail', slug=iq.product.slug) }}" style="font-family:var(--serif); font-size:13px; color:var(--ivory); font-weight:500">{{ iq.product.name }}</a>
+            </div>
+            <div style="font-family:var(--mono); font-size:10px; color:var(--grey-dim); margin-top:2px">{{ iq.product.category.name }}</div>
+            {% else %}
+            <span style="color:var(--grey-dim); font-style:italic; font-size:13px">Deleted product (#{{ iq.product_id }})</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="font-weight:600; font-size:13px; color:var(--ivory)">{{ iq.name }} {% if not iq.is_read and not iq.is_archived %}<span style="background:var(--gold); color:var(--void); padding:1px 6px; border-radius:10px; font-family:var(--mono); font-size:10px; font-weight:700; vertical-align:middle">NEW</span>{% endif %}</div>
+            {% if iq.user %}<div style="font-family:var(--mono); font-size:10px; color:var(--grey-dim)">User #{{ iq.user.id }}</div>{% endif %}
+          </td>
+          <td style="font-size:12px; line-height:1.5">
+            <div style="display:flex; align-items:center; gap:6px">{% if iq.email %}<a href="mailto:{{ iq.email }}" style="color:var(--gold); font-family:var(--mono); font-size:11px">{{ iq.email }}</a>{% else %}<span style="color:var(--grey-dim)">—</span>{% endif %}</div>
+            <div>{% if iq.whatsapp %}<a href="https://wa.me/{{ iq.whatsapp | replace('+','') | replace(' ','') | replace('-','') | replace('(','') | replace(')','') }}" target="_blank" style="color:var(--gold-dim); font-family:var(--mono); font-size:11px">{{ iq.whatsapp }} ↗</a>{% else %}<span style="color:var(--grey-dim); font-family:var(--mono); font-size:11px">—</span>{% endif %}</div>
+          </td>
+          <td style="max-width:280px">
+            <div style="font-size:13px; color:var(--grey); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ iq.question[:90] }}</div>
+            <div style="font-family:var(--mono); font-size:10px; color:var(--grey-dim)">{{ iq.question|length }} chars</div>
+          </td>
+          <td><a href="{{ url_for('admin.inquiry_detail', qid=iq.id) }}" class="btn-outline" style="padding:5px 10px; font-size:11px; white-space:nowrap">View →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="font-family:var(--mono); font-size:11px; color:var(--grey-dim); margin-top:12px">{{ inquiries|length }} inquir{% if inquiries|length==1 %}y{% else %}ies{% endif %} • sorted newest first</p>
+  {% endif %}
+</div>
+{% endblock %}

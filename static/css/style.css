@@ -15,6 +15,11 @@
     --sans: 'Inter', sans-serif;
     --mono: 'IBM Plex Mono', monospace;
     --sidebar-w: 272px;
+    /* legacy alias — old templates used --border/--muted/--purple-bg/--shadow which no longer exist */
+    --border: var(--gold-line);
+    --muted: var(--grey-dim);
+    --purple-bg: var(--panel-2);
+    --shadow: 0 15px 40px rgba(0,0,0,.4);
   }
 
   *{ box-sizing:border-box; margin:0; padding:0; }
@@ -358,11 +363,42 @@
   .cart-table{width:100%;background:var(--panel);border-radius:2px;overflow:hidden;box-shadow:none;border:1px solid var(--gold-line);border-collapse:collapse}
   .cart-table th{background:var(--panel-2);color:var(--gold-dim);padding:12px;text-align:left;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--gold-line)}
   .cart-table td{padding:12px;border-bottom:1px solid var(--gold-line);font-size:13px;color:var(--ivory)}
-  .form-card{background:var(--panel);padding:24px;border-radius:2px;border:1px solid var(--gold-line);max-width:560px;margin:20px auto}
-  .form-card h2{color:var(--ivory);font-family:var(--serif);margin-bottom:14px}
-  .form-group label{color:var(--grey);font-family:var(--mono);font-size:11px}
-  .form-group input,.form-group textarea,.form-group select{background:var(--void);border:1px solid var(--gold-line);color:var(--ivory)}
+  .form-card{background:var(--panel);padding:28px;border-radius:2px;border:1px solid var(--gold-line);max-width:560px;margin:24px auto;box-shadow: var(--shadow)}
+  .form-card h2{color:var(--ivory);font-family:var(--serif);margin-bottom:18px; font-weight:500; font-size:22px}
+  .form-group{ margin-bottom:18px; display:flex; flex-direction:column; gap:8px; }
+  .form-group label{color:var(--gold-dim);font-family:var(--mono);font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; font-weight:500}
+  .form-group input,.form-group textarea,.form-group select{background:var(--void);border:1px solid var(--gold-line);color:var(--ivory); padding:12px 14px; border-radius:2px; font-family:var(--sans); font-size:13.5px; outline:none; transition:border-color .2s; width:100%}
+  .form-group input::placeholder,.form-group textarea::placeholder{color:var(--grey-dim)}
   .form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--gold);box-shadow:none}
+  /* inline checkbox label (e.g. Is Admin) */
+  .form-group label:has(input[type="checkbox"]){ flex-direction:row; align-items:center; gap:10px; text-transform:none; letter-spacing:0; font-size:13px; color:var(--grey); cursor:pointer}
+  .form-group input[type="checkbox"]{ width:16px; height:16px; accent-color:var(--gold); flex-shrink:0}
+
+  /* ===================== ADMIN ===================== */
+  .admin-page{ padding:40px 64px; }
+  .admin-page-head{ margin-bottom:28px; }
+  .admin-page-head h1{ font-family:var(--serif); font-weight:400; font-size:clamp(30px,3.4vw,42px); color:var(--ivory); line-height:1.1}
+  .admin-page-head p{ color:var(--grey); font-size:14px; line-height:1.7; max-width:620px; margin-top:10px}
+  .admin-card{ background:var(--panel); border:1px solid var(--gold-line); border-radius:2px; padding:26px; position:relative}
+  .admin-card::before{ content:''; position:absolute; top:0; left:0; right:0; height:1px; background: linear-gradient(90deg, var(--gold-line), transparent); opacity:.7}
+  .admin-card h3{ font-family:var(--serif); font-weight:500; font-size:19px; color:var(--ivory); margin-bottom:18px; display:flex; align-items:center; gap:10px}
+  .admin-card h3::before{ content:''; width:20px; height:1px; background:var(--gold-dim); flex-shrink:0}
+  .admin-grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:8px}
+  .admin-grid-users{ display:grid; grid-template-columns:420px 1fr; gap:24px; margin-top:8px}
+  /* elegant empty state — 40% viewport height, 65% width as requested */
+  .admin-empty{ min-height:40vh; width:65%; max-width:740px; margin:32px auto; background:var(--panel); border:1px solid var(--gold-line); border-radius:2px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:48px 32px; gap:14px; position:relative; overflow:hidden}
+  .admin-empty::before{ content:''; position:absolute; inset:0; background: radial-gradient(ellipse at 50% 0%, rgba(242,203,7,0.06), transparent 60%); pointer-events:none}
+  .admin-empty-icon{ width:56px; height:56px; border:1px solid var(--gold-line); border-radius:50%; display:grid; place-items:center; color:var(--gold); font-size:22px; background:var(--void); position:relative}
+  .admin-empty h3{ font-family:var(--serif); font-weight:400; font-size:22px; color:var(--ivory); margin:0}
+  .admin-empty p{ color:var(--grey); font-size:13.5px; line-height:1.75; max-width:42ch; margin:0}
+  .admin-empty .eyebrow{ margin-bottom:0; justify-content:center}
+  .admin-empty .eyebrow::before, .admin-empty .eyebrow::after{ content:''; width:18px; height:1px; background:var(--gold-dim)}
+  .admin-empty .eyebrow::after{ display:block}
+  /* admin table wrapper for horizontal scroll */
+  .admin-table-wrap{ overflow-x:auto; border:1px solid var(--gold-line); border-radius:2px; background:var(--panel)}
+  .admin-table-wrap .cart-table{ border:none; margin:0}
+  @media(max-width:1100px){ .admin-grid-users{grid-template-columns:1fr} .admin-grid-2{grid-template-columns:1fr} .admin-empty{ width:86%}}
+  @media(max-width:700px){ .admin-page{padding:28px 20px} .admin-empty{ width:92%; min-height:34vh; padding:36px 22px}}
   .admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:20px}
   .stat-card{background:var(--panel);padding:18px;border-radius:2px;border:1px solid var(--gold-line);border-left:3px solid var(--purple)}
   .stat-card.gold{border-left-color:var(--gold)}

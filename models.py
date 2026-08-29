@@ -136,3 +136,18 @@ class OrderItem(db.Model):
     quantity = db.Column(db.Integer, nullable=False)
     line_total = db.Column(db.Float, nullable=False)
     product = db.relationship('Product')
+
+class ProductInquiry(db.Model):
+    __tablename__ = 'product_inquiries'
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id', ondelete='SET NULL'), nullable=True, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), nullable=True)
+    whatsapp = db.Column(db.String(50), nullable=True)
+    question = db.Column(db.Text, nullable=False)
+    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    is_archived = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, index=True)
+    product = db.relationship('Product', backref=db.backref('inquiries', lazy=True, cascade='all, delete-orphan'))
+    user = db.relationship('User', backref=db.backref('inquiries', lazy=True))

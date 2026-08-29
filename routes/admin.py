@@ -1,7 +1,7 @@
 import os
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
-from models import Product, Category, Order, User, ProductSpec, ProductImage
+from models import Product, Category, Order, User, ProductSpec, ProductImage, ProductInquiry
 from extensions import db
 from utils import admin_required, slugify, unique_slug, save_image
 from sqlalchemy import func
@@ -24,10 +24,14 @@ def dashboard():
     low_stock = Product.query.filter(Product.stock_quantity <= 5).count()
     total_users = User.query.filter_by(is_admin=False).count()
     recent_orders = Order.query.order_by(Order.created_at.desc()).limit(5).all()
+    total_inquiries = ProductInquiry.query.count()
+    unread_inquiries = ProductInquiry.query.filter_by(is_read=False, is_archived=False).count()
+    recent_inquiries = ProductInquiry.query.order_by(ProductInquiry.created_at.desc()).limit(5).all()
     categories = Category.query.all()
     return render_template('admin/dashboard.html', total_products=total_products, total_orders=total_orders,
                            pending_orders=pending_orders, low_stock=low_stock, total_users=total_users,
-                           recent_orders=recent_orders, categories=categories)
+                           recent_orders=recent_orders, categories=categories,
+                           total_inquiries=total_inquiries, unread_inquiries=unread_inquiries, recent_inquiries=recent_inquiries)
 
 @bp.route('/products')
 def products():
@@ -319,3 +323,69 @@ def delete_user(uid):
     db.session.commit()
     flash('User deleted.', 'info')
     return redirect(url_for('admin.users'))
+
+# ---------- Inquiries ----------
+@bp.route('/inquiries')
+def inquiries():
+    q = request.args.get('q', '').strip()
+    status = request.args.get('status', 'all')  # all, unread, read, archived
+    query = ProductInquiry.query
+    if status == 'unread':
+        query = query.filter_by(is_read=False, is_archived=False)
+    elif status == 'read':
+        query = query.filter_by(is_read=True, is_archived=False)
+    elif status == 'archived':
+        query = query.filter_by(is_archived=True)
+    else:
+        # default all but archived filter? show non-archived first unless explicitly archived
+        if status == 'all':
+            query = query.filter_by(is_archived=False)
+    if q:
+        like = f"%{q}%"
+        # join product for name search
+        query = query.outerjoin(Product, ProductInquiry.product_id == Product.id).filter(
+            db.or_(ProductInquiry.name.ilike(like),
+                   ProductInquiry.email.ilike(like),
+                   ProductInquiry.whatsapp.ilike(like),
+                   ProductInquiry.question.ilike(like),
+                   Product.name.ilike(like))
+        )
+    inquiries_list = query.order_by(ProductInquiry.created_at.desc()).all()
+    return render_template('admin/inquiries.html', inquiries=inquiries_list, q=q, status=status)
+
+@bp.route('/inquiries/<int:qid>')
+def inquiry_detail(qid):
+    inquiry = ProductInquiry.query.get_or_404(qid)
+    return render_template('admin/inquiry_detail.html', inquiry=inquiry)
+
+@bp.route('/inquiries/<int:qid>/read', methods=['POST'])
+def inquiry_toggle_read(qid):
+    inquiry = ProductInquiry.query.get_or_404(qid)
+    action = request.form.get('action', 'toggle')
+    if action == 'read':
+        inquiry.is_read = True
+    elif action == 'unread':
+        inquiry.is_read = False
+    else:
+        inquiry.is_read = not inquiry.is_read
+    db.session.commit()
+    flash(f"Inquiry #{qid} marked as {'read' if inquiry.is_read else 'unread'}.", 'info')
+    return redirect(url_for('admin.inquiry_detail', qid=qid))
+
+@bp.route('/inquiries/<int:qid>/archive', methods=['POST'])
+def inquiry_archive(qid):
+    inquiry = ProductInquiry.query.get_or_404(qid)
+    inquiry.is_archived = not inquiry.is_archived
+    if inquiry.is_archived:
+        inquiry.is_read = True
+    db.session.commit()
+    flash(f"Inquiry #{qid} {'archived' if inquiry.is_archived else 'unarchived'}.", 'info')
+    return redirect(url_for('admin.inquiries') if inquiry.is_archived else url_for('admin.inquiry_detail', qid=qid))
+
+@bp.route('/inquiries/<int:qid>/delete', methods=['POST'])
+def inquiry_delete(qid):
+    inquiry = ProductInquiry.query.get_or_404(qid)
+    db.session.delete(inquiry)
+    db.session.commit()
+    flash(f"Inquiry #{qid} deleted.", 'info')
+    return redirect(url_for('admin.inquiries'))

@@ -1,46 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Admin Categories{% endblock %}
 {% block content %}
-<h1 style="color:var(--purple)">Categories</h1>
-<p style="color:var(--muted)">Categories are customizable, not fixed. Seeded defaults can be renamed or removed (if no products). Add new categories here.</p>
-
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
-  <div style="background:white;padding:16px;border-radius:12px;border:1px solid var(--border)">
-    <h3 style="color:var(--purple)">Add Category</h3>
-    <form method="post">
-      <input type="hidden" name="action" value="create">
-      <div class="form-group"><label>Name</label><input name="name" required placeholder="e.g. Toys"></div>
-      <button class="btn-gold">Create</button>
-    </form>
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div class="eyebrow">Atelier — Admin</div>
+    <h1>Categories</h1>
+    <p>Categories are fully customizable. Seed defaults can be renamed or removed (if empty). Add new ateliers here — slugs are generated automatically.</p>
   </div>
 
-  <div style="background:white;padding:16px;border-radius:12px;border:1px solid var(--border)">
-    <h3 style="color:var(--purple)">Categories List</h3>
-    <table style="width:100%;border-collapse:collapse">
-      <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border)">Name</th><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border)">Slug</th><th style="padding:6px;border-bottom:1px solid var(--border)">Products</th><th style="padding:6px;border-bottom:1px solid var(--border)">Actions</th></tr></thead>
-      <tbody>
-        {% for c in categories %}
-        <tr>
-          <td style="padding:6px;border-bottom:1px solid var(--border)">
-            <form method="post" style="display:flex;gap:6px">
-              <input type="hidden" name="action" value="rename"><input type="hidden" name="category_id" value="{{ c.id }}">
-              <input name="new_name" value="{{ c.name }}" style="padding:6px;border:1px solid var(--border);border-radius:6px;flex:1">
-              <button class="btn-outline" style="padding:4px 8px">Rename</button>
-            </form>
-          </td>
-          <td style="padding:6px;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--muted)">{{ c.slug }}</td>
-          <td style="padding:6px;border-bottom:1px solid var(--border);text-align:center">{{ c.product_count() }}</td>
-          <td style="padding:6px;border-bottom:1px solid var(--border)">
-            <form method="post" onsubmit="return confirm('Delete {{ c.name }}?')">
-              <input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="{{ c.id }}">
-              <button style="background:#dc3545;color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer">Delete</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="admin-grid-2">
+    <div class="admin-card">
+      <h3>Add Category</h3>
+      <p style="font-size:13px; color:var(--grey); line-height:1.6; margin:-8px 0 18px">Creates a new atelier shelf. Name becomes the navigation label and slug.</p>
+      <form method="post">
+        <input type="hidden" name="action" value="create">
+        <div class="form-group"><label>Name</label><input name="name" required placeholder="e.g. Toys"></div>
+        <button class="btn-gold" style="width:100%; justify-content:center; margin-top:4px">Create category</button>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h3>Categories List <span style="font-family:var(--mono); font-size:11px; color:var(--grey-dim); font-weight:400; margin-left:auto">{{ categories|length }} ateliers</span></h3>
+      <div class="admin-table-wrap" style="margin-top:6px">
+        <table style="width:100%; border-collapse:collapse; min-width:520px" class="cart-table">
+          <thead><tr><th style="text-align:left">Name</th><th style="text-align:left">Slug</th><th>Products</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for c in categories %}
+            <tr>
+              <td style="min-width:180px">
+                <form method="post" style="display:flex;gap:8px; align-items:center">
+                  <input type="hidden" name="action" value="rename"><input type="hidden" name="category_id" value="{{ c.id }}">
+                  <input name="new_name" value="{{ c.name }}" style="flex:1; padding:8px 10px; background:var(--void); border:1px solid var(--gold-line); border-radius:2px; color:var(--ivory); font-size:13px; font-family:var(--sans)">
+                  <button class="btn-outline" style="padding:6px 12px; font-size:11px; white-space:nowrap">Rename</button>
+                </form>
+              </td>
+              <td style="font-size:0.80rem; color:var(--grey-dim); font-family:var(--mono)">{{ c.slug }}</td>
+              <td style="text-align:center"><span style="font-family:var(--mono); font-size:12px; background:var(--void); border:1px solid var(--gold-line); padding:4px 10px; border-radius:20px; color:var(--gold)">{{ c.product_count() }}</span></td>
+              <td>
+                <form method="post" onsubmit="return confirm('Delete {{ c.name }}?  Only empty categories can be deleted.')">
+                  <input type="hidden" name="action" value="delete"><input type="hidden" name="category_id" value="{{ c.id }}">
+                  <button style="background:transparent; color:#e07a7a; border:1px solid rgba(220,53,69,0.35); padding:6px 12px; border-radius:2px; cursor:pointer; font-family:var(--mono); font-size:11px; white-space:nowrap">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not categories %}<tr><td colspan="4" style="text-align:center; padding:28px; color:var(--grey-dim)">No categories yet — add one on the left.</td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:11px; color:var(--grey-dim); font-family:var(--mono); margin-top:12px; line-height:1.5">Delete is blocked if any product still uses the category. Reassign products first.</p>
+    </div>
   </div>
 </div>
-<style>@media(max-width:800px){ div[style*="grid-template-columns"]{grid-template-columns:1fr !important} }</style>
 {% endblock %}

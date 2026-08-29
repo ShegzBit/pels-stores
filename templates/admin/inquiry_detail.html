@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Inquiry #{{ inquiry.id }} — Admin{% endblock %}
+{% block content %}
+<div class="admin-page">
+  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px">
+    <a href="{{ url_for('admin.inquiries') }}" class="btn-outline" style="padding:8px 14px; font-size:11px">← Back to inquiries</a>
+    <span style="font-family:var(--mono); font-size:11px; color:var(--grey-dim)">{{ inquiry.created_at.strftime('%Y-%m-%d %H:%M') }} • #{{ inquiry.id }}</span>
+    {% if not inquiry.is_read and not inquiry.is_archived %}<span style="background:var(--gold); color:var(--void); padding:3px 8px; border-radius:20px; font-family:var(--mono); font-size:11px; font-weight:700">NEW</span>{% elif inquiry.is_archived %}<span style="background:var(--panel-2); border:1px solid var(--gold-line); color:var(--grey-dim); padding:3px 8px; border-radius:20px; font-family:var(--mono); font-size:11px">ARCHIVED</span>{% else %}<span style="background:var(--panel-2); border:1px solid var(--purple-line); color:var(--grey); padding:3px 8px; border-radius:20px; font-family:var(--mono); font-size:11px">READ</span>{% endif %}
+  </div>
+
+  <div class="admin-page-head" style="margin-bottom:20px">
+    <div class="eyebrow">Inquiry • {{ inquiry.created_at.strftime('%Y-%m-%d at %H:%M') }}</div>
+    <h1 style="font-family:var(--serif); font-weight:400; color:var(--ivory)">{{ inquiry.product.name if inquiry.product else 'Deleted product' }}</h1>
+    <p style="color:var(--grey); font-size:14px; margin-top:8px">From <b style="color:var(--ivory)">{{ inquiry.name }}</b> — reply via the contact below, then mark as read or archive.</p>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px">
+    <!-- Customer / Question -->
+    <div class="admin-card">
+      <h3>Customer &amp; Question</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; font-size:13px">
+        <div>
+          <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">Name</div>
+          <div style="color:var(--ivory); font-weight:600">{{ inquiry.name }}</div>
+          {% if inquiry.user %}<div style="font-family:var(--mono); font-size:11px; color:var(--grey-dim)">Linked account #{{ inquiry.user.id }} — <a href="mailto:{{ inquiry.user.email }}" style="color:var(--gold-dim)">{{ inquiry.user.email }}</a></div>{% endif %}
+        </div>
+        <div>
+          <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">Received</div>
+          <div style="font-family:var(--mono); font-size:12px; color:var(--ivory)">{{ inquiry.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+          <div style="font-size:11px; color:var(--grey-dim)">{{ inquiry.created_at.strftime('%A') }}</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px">
+        <div>
+          <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">Email</div>
+          {% if inquiry.email %}<a href="mailto:{{ inquiry.email }}?subject=Re: {{ inquiry.product.name if inquiry.product else 'your inquiry' }}" style="color:var(--gold); font-size:13.5px; word-break:break-all">{{ inquiry.email }}</a><div style="margin-top:6px"><a href="mailto:{{ inquiry.email }}" class="btn-outline" style="padding:6px 12px; font-size:11px">Reply via Email →</a></div>{% else %}<span style="color:var(--grey-dim); font-size:13px">—</span>{% endif %}
+        </div>
+        <div>
+          <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">WhatsApp</div>
+          {% if inquiry.whatsapp %}<div style="color:var(--ivory); font-family:var(--mono); font-size:13px">{{ inquiry.whatsapp }}</div><div style="margin-top:6px"><a href="https://wa.me/{{ inquiry.whatsapp | replace('+','') | replace(' ','') | replace('-','') | replace('(','') | replace(')','') }}" target="_blank" class="btn-gold" style="padding:6px 12px; font-size:11px">Open WhatsApp ↗</a></div>{% else %}<span style="color:var(--grey-dim); font-size:13px">—</span>{% endif %}
+        </div>
+      </div>
+
+      <div style="margin-top:4px">
+        <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:8px">Question</div>
+        <div style="background:var(--void); border:1px solid var(--gold-line); border-radius:2px; padding:16px; color:var(--ivory); font-size:13.5px; line-height:1.75; white-space:pre-wrap">{{ inquiry.question }}</div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; padding-top:16px; border-top:1px solid var(--gold-line)">
+        <form method="post" action="{{ url_for('admin.inquiry_toggle_read', qid=inquiry.id) }}">
+          {% if inquiry.is_read %}<input type="hidden" name="action" value="unread"><button class="btn-outline" style="padding:8px 14px; font-size:11px">Mark unread</button>{% else %}<input type="hidden" name="action" value="read"><button class="btn-purple" style="padding:8px 14px; font-size:11px">Mark as read</button>{% endif %}
+        </form>
+        <form method="post" action="{{ url_for('admin.inquiry_archive', qid=inquiry.id) }}"><button class="btn-outline" style="padding:8px 14px; font-size:11px">{% if inquiry.is_archived %}Unarchive{% else %}Archive{% endif %}</button></form>
+        <form method="post" action="{{ url_for('admin.inquiry_delete', qid=inquiry.id) }}" onsubmit="return confirm('Delete inquiry #{{ inquiry.id }} from {{ inquiry.name }}?')"><button style="background:transparent; color:#e07a7a; border:1px solid rgba(220,53,69,0.35); padding:8px 14px; border-radius:2px; cursor:pointer; font-family:var(--mono); font-size:11px">Delete</button></form>
+      </div>
+    </div>
+
+    <!-- Product -->
+    <div class="admin-card">
+      <h3>Product</h3>
+      {% if inquiry.product %}
+        <div style="display:flex; gap:14px; align-items:center; margin-bottom:14px">
+          <div style="width:80px; height:80px; background:var(--void); border:1px solid var(--gold-line); border-radius:2px; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center">
+            {% if inquiry.product.primary_image %}<img src="{{ url_for('static', filename='uploads/' ~ inquiry.product.primary_image.filename) }}" style="width:100%; height:100%; object-fit:cover">{% else %}<span style="color:var(--gold-dim); font-size:28px">▦</span>{% endif %}
+          </div>
+          <div>
+            <div style="font-family:var(--serif); font-size:18px; color:var(--ivory); font-weight:500">{{ inquiry.product.name }}</div>
+            <div style="font-family:var(--mono); font-size:11px; color:var(--gold-dim); letter-spacing:0.06em; text-transform:uppercase">{{ inquiry.product.category.name }} • Lot #{{ inquiry.product.id }}</div>
+            <div style="font-family:var(--mono); font-size:13px; color:var(--gold); margin-top:4px">${{ '%.2f'|format(inquiry.product.discounted_price) }} {% if inquiry.product.is_on_discount %}<span style="color:var(--grey-dim); text-decoration:line-through; font-size:11px">${{ '%.2f'|format(inquiry.product.price) }}</span>{% endif %}</div>
+          </div>
+        </div>
+        {% if inquiry.product.description %}<p style="color:var(--grey); font-size:13.5px; line-height:1.7; margin-bottom:10px">{{ inquiry.product.description[:220] }}{% if inquiry.product.description|length>220 %}…{% endif %}</p>{% endif %}
+        {% if inquiry.product.details %}<div style="background:var(--void); border:1px solid var(--gold-line); border-radius:2px; padding:10px 12px; margin-bottom:12px"><div style="font-family:var(--mono); font-size:10px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">Details</div><div style="color:var(--grey); font-size:12.5px; line-height:1.6; white-space:pre-wrap">{{ inquiry.product.details[:300] }}</div></div>{% endif %}
+        {% if inquiry.product.specs %}
+        <table class="spec-table" style="width:100%; border-collapse:collapse; border:1px solid var(--gold-line); border-radius:2px; overflow:hidden; font-size:12px">
+          {% for s in inquiry.product.specs[:4] %}
+          <tr><th style="width:40%; background:var(--panel-2); color:var(--gold-dim); padding:8px 10px; text-align:left; font-family:var(--mono); font-size:11px">{{ s.key }}</th><td style="padding:8px 10px; color:var(--ivory); background:var(--panel)">{{ s.value }}</td></tr>
+          {% endfor %}
+        </table>
+        {% endif %}
+        <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap">
+          <a href="{{ url_for('public.product_detail', slug=inquiry.product.slug) }}" class="btn-gold" style="padding:8px 14px; font-size:11px">View lot on site →</a>
+          <a href="{{ url_for('admin.edit_product', pid=inquiry.product.id) }}" class="btn-outline" style="padding:8px 14px; font-size:11px">Edit product</a>
+        </div>
+      {% else %}
+        <div style="text-align:center; padding:28px 0">
+          <div style="width:56px; height:56px; border:1px solid var(--gold-line); border-radius:50%; display:grid; place-items:center; margin:0 auto 12px; color:var(--gold-dim)">✦</div>
+          <p style="color:var(--grey-dim); font-size:13px">Product was deleted (ID {{ inquiry.product_id }}). Inquiry text preserved above.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>@media(max-width:900px){ div[style*="grid-template-columns"]{grid-template-columns:1fr !important} }</style>
+</div>
+{% endblock %}

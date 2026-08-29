@@ -1,8 +1,9 @@
-from flask import Blueprint, render_template, request, abort
-from models import Product, Category
-from utils import get_potw_product
+from flask import Blueprint, render_template, request, abort, redirect, url_for, flash, session
+from models import Product, Category, ProductInquiry
+from utils import get_potw_product, get_current_user
 from extensions import db
 from sqlalchemy import or_
+import re
 
 bp = Blueprint('public', __name__)
 
@@ -63,6 +64,80 @@ def product_detail(slug):
     product = Product.query.filter_by(slug=slug).first_or_404()
     related = Product.query.filter(Product.category_id==product.category_id, Product.id!=product.id).limit(4).all()
     return render_template('product_detail.html', product=product, related=related)
+
+@bp.route('/product/<slug>/inquire', methods=['POST'])
+def product_inquire(slug):
+    product = Product.query.filter_by(slug=slug).first_or_404()
+    # honeypot
+    if request.form.get('_hp'):
+        flash('Your question was sent — we’ll reply soon.', 'success')
+        return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    # simple rate limit: 60s per session
+    import time
+    last = session.get('last_inquiry_at', 0)
+    now = time.time()
+    if now - last < 60:
+        flash('Please wait a moment before sending another question.', 'warning')
+        return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    name = request.form.get('name', '').strip()
+    email = request.form.get('email', '').strip().lower()
+    whatsapp = request.form.get('whatsapp', '').strip()
+    question = request.form.get('question', '').strip()
+    user = get_current_user()
+    # auto-fill if logged in and blank
+    if user:
+        if not name:
+            name = user.name
+        if not email:
+            email = (user.email or '').lower()
+        if not whatsapp and getattr(user, 'phone', None):
+            whatsapp = user.phone
+    # validation
+    if not name or len(name) < 2 or len(name) > 120:
+        flash('Please enter your name (2–120 characters).', 'danger')
+        return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    if not question or len(question) < 10:
+        flash('Please write a question of at least 10 characters.', 'danger')
+        return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    if len(question) > 2000:
+        flash('Question is too long (max 2000 characters).', 'danger')
+        return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    if not email and not whatsapp:
+        flash('Please provide either an email or a WhatsApp number so we can reply.', 'danger')
+        return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    if email and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
+        flash('Please provide a valid email address.', 'danger')
+        return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    if whatsapp:
+        digits = re.sub(r'[^\d+]', '', whatsapp)
+        # keep original but validate digits length
+        bare = re.sub(r'\D', '', digits)
+        if len(bare) < 7 or len(bare) > 15:
+            flash('Please provide a valid WhatsApp number (7–15 digits).', 'danger')
+            return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
+    # normalize empty to None
+    email = email or None
+    whatsapp = whatsapp or None
+    inquiry = ProductInquiry(
+        product_id=product.id,
+        user_id=user.id if user else None,
+        name=name[:120],
+        email=email,
+        whatsapp=whatsapp,
+        question=question[:2000],
+        is_read=False
+    )
+    db.session.add(inquiry)
+    db.session.commit()
+    session['last_inquiry_at'] = now
+    # send email to shop owner (stub + real if configured)
+    try:
+        from email_service import send_inquiry_email
+        send_inquiry_email(inquiry)
+    except Exception:
+        pass
+    flash('Your question was sent — we’ll reply via email or WhatsApp soon.', 'success')
+    return redirect(url_for('public.product_detail', slug=slug) + '#inquire')
 
 @bp.route('/category/<slug>')
 def category_view(slug):

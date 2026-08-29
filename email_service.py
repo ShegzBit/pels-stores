@@ -57,6 +57,66 @@ We will contact you at {{ order.email }} or {{ order.phone }} for delivery updat
 Thank you for shopping with Pels Stores!
 """
 
+INQUIRY_EMAIL_TEMPLATE = """
+New Product Inquiry — Pel's Store Atelier
+==========================================
+
+Product: {{ inquiry.product.name if inquiry.product else 'Deleted product' }} (ID: {{ inquiry.product_id }})
+Product link: {{ product_url }}
+Date: {{ inquiry.created_at }}
+
+From:
+-----
+Name: {{ inquiry.name }}
+Email: {{ inquiry.email or '—' }}
+WhatsApp: {{ inquiry.whatsapp or '—' }}
+{% if inquiry.user %}Linked user: #{{ inquiry.user.id }} — {{ inquiry.user.email }}{% endif %}
+
+Question:
+---------
+{{ inquiry.question }}
+
+— View in admin: {{ admin_url }}
+"""
+
+def send_inquiry_email(inquiry):
+    business_email = current_app.config.get('BUSINESS_EMAIL')
+    default_sender = current_app.config.get('MAIL_DEFAULT_SENDER')
+    mail_server = current_app.config.get('MAIL_SERVER')
+    # build urls best-effort
+    try:
+        from flask import url_for
+        product_url = url_for('public.product_detail', slug=inquiry.product.slug, _external=True) if inquiry.product else '—'
+        admin_url = url_for('admin.inquiry_detail', qid=inquiry.id, _external=True)
+    except Exception:
+        product_url = f"product_id={inquiry.product_id}"
+        admin_url = f"inquiry_id={inquiry.id}"
+    body = render_template_string(INQUIRY_EMAIL_TEMPLATE, inquiry=inquiry, product_url=product_url, admin_url=admin_url)
+    # stub
+    try:
+        emails_dir = os.path.join(current_app.root_path, 'instance', 'sent_emails')
+        os.makedirs(emails_dir, exist_ok=True)
+        with open(os.path.join(emails_dir, f'inquiry_{inquiry.id}.txt'), 'w') as f:
+            f.write(f"To: {business_email}\nFrom: {default_sender}\nSubject: New inquiry #{inquiry.id} — {inquiry.product.name if inquiry.product else 'product'} — {inquiry.name}\n\n{body}")
+    except Exception as e:
+        current_app.logger.error(f"Failed to write inquiry stub: {e}")
+    if not mail_server or not current_app.config.get('MAIL_USERNAME'):
+        current_app.logger.info(f"[DEV STUB] Inquiry {inquiry.id} written to sent_emails")
+        return True
+    try:
+        msg = Message(
+            subject=f"New inquiry #{inquiry.id} — {inquiry.product.name if inquiry.product else 'product'} — {inquiry.name}",
+            recipients=[business_email],
+            body=body,
+            sender=default_sender,
+            reply_to=inquiry.email if inquiry.email else None
+        )
+        mail.send(msg)
+        return True
+    except Exception as e:
+        current_app.logger.error(f"Inquiry email failed: {e}")
+        return False
+
 def send_order_emails(order):
     business_email = current_app.config.get('BUSINESS_EMAIL')
     default_sender = current_app.config.get('MAIL_DEFAULT_SENDER')
