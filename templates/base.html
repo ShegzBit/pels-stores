@@ -12,6 +12,7 @@
 <body>
 <svg class="grain" aria-hidden="true"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noiseFilter)"/></svg>
 
+<button id="sidebarExpandBtn" class="sidebar-expand-btn" aria-label="Show categories" title="Show categories" hidden>☰</button>
 <div class="shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
@@ -23,13 +24,19 @@
       <div class="brand-sub">Atelier&nbsp;No.&nbsp;VIII — Est. 2014</div>
     </div>
 
-    <div class="nav-label">The Categories <span style="font-size:9px;color:var(--grey-dim)">{{ sidebar_categories|length }} ateliers</span></div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-dim)" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.3" y1="15.3" x2="21" y2="21"/></svg>
+      <input id="searchInput" type="text" placeholder="Search the collection…">
+    </div>
+    <div class="search-count" id="searchCount"></div>
+
+    <div class="nav-label">The Categories</div>
     <nav class="cat-nav" id="catNav">
       <div class="thread"></div>
       {% set roman_list = ['I','II','III','IV','V','VI','VII','VIII','IX','X'] %}
       {% for cat in sidebar_categories %}
       <a href="{{ url_for('public.index', category=cat.slug) }}" class="cat-link {% if category_slug==cat.slug %}active{% endif %}" data-cat="{{ cat.slug }}">
-        <span class="dot"></span>{{ cat.name }}<span class="idx">{{ roman_list[loop.index0] if loop.index0 < 10 else loop.index }}</span>
+        <span class="dot"></span>{{ cat.name }}<span class="idx">{{ roman_list[loop.index0] if loop.index0 < 10 else loop.index }}</span><span class="qty-pill">{{ cat.product_count() }}</span>
       </a>
       {% endfor %}
       <a href="{{ url_for('public.index') }}" class="cat-link {% if not category_slug or category_slug=='all' %}active{% endif %}"><span class="dot"></span>All Products<span class="idx">•</span></a>
@@ -37,9 +44,11 @@
 
     <div class="sidebar-foot">
       <button class="cart-btn" id="cartToggle">
-        <span>Your Selection</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6"><path d="M4 6h2l1.6 10.2A2 2 0 0 0 9.6 18h8.2a2 2 0 0 0 2-1.7L21 8H6.4"/><circle cx="10" cy="21.5" r="1.2" fill="var(--gold)" stroke="none"/><circle cx="17" cy="21.5" r="1.2" fill="var(--gold)" stroke="none"/></svg>
+        <span class="label">Your Selection</span>
         <span class="n" id="cartCount">{{ cart_count if cart_count else 0 }}</span>
       </button>
+      <div class="cart-subtotal-mini"><span>Subtotal</span><span id="cartMiniTotal">$0</span></div>
       <div class="concierge-line"><b>Concierge on call</b><br>Mon–Sat, 9:00–19:00 GMT<br><span style="font-size:10px;color:var(--gold-dim)">{% if current_user %}{{ current_user.name }} • <a href="{{ url_for('auth.logout') }}" style="color:var(--gold)">Sign out</a>{% else %}<a href="{{ url_for('auth.login') }}" style="color:var(--gold)">Sign in</a> • <a href="{{ url_for('auth.register') }}" style="color:var(--gold)">Join</a>{% endif %} {% if current_user and current_user.is_admin %}• <a href="{{ url_for('admin.dashboard') }}" style="color:var(--gold)">Admin</a>{% endif %}</span></div>
     </div>
   </aside>

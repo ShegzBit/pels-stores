@@ -11,61 +11,82 @@
       <h1>{{ potw.name.split(' ')[0] }} <em>{{ potw.name.split(' ')[-1] if ' ' in potw.name else 'Atelier' }}</em><br>the way <em>a collector</em><br>assembles a room.</h1>
       <p class="lede">{{ potw.description or potw.details or "Eight categories, each sourced from workshops we've visited ourselves. No algorithm decided what's here — a person did." }} — <span style="color:var(--gold)">${{ '%.2f'|format(potw.discounted_price) }}{% if potw.is_on_discount %} <s style="color:var(--grey-dim);font-size:13px">${{ '%.2f'|format(potw.price) }}</s>{% endif %} • {{ potw.category.name }}</span></p>
       <div class="hero-actions">
-        <a href="#featured" class="btn solid">Browse the Lots</a>
+        <a href="#featured" class="btn solid">Shop the Collection</a>
         <a href="{{ url_for('public.product_detail', slug=potw.slug) }}" class="btn ghost">View Lot — {{ potw.name }}</a>
       </div>
     {% else %}
       <h1>A collection assembled<br>the way <em>a collector</em><br>assembles a room.</h1>
       <p class="lede">Eight categories, each sourced from workshops we've visited ourselves. No algorithm decided what's here — a person did, and stands behind every listing.</p>
       <div class="hero-actions">
-        <a href="#featured" class="btn solid">Browse the Lots</a>
+        <a href="#featured" class="btn solid">Shop the Collection</a>
         <a href="#sourcing" class="btn ghost">How We Choose</a>
       </div>
     {% endif %}
-  </div>
-  <div class="marquee">
-    <div class="marquee-track" id="marqueeTrack">
-      {% for cat in categories %}<span>{{ cat.name }} Atelier</span>{% endfor %}{% for cat in categories %}<span>{{ cat.name }} Atelier</span>{% endfor %}
+
+    <div class="trust-bar">
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.4"><rect x="1" y="7" width="14" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7z"/><circle cx="6" cy="19" r="1.6"/><circle cx="18" cy="19" r="1.6"/></svg><span>Insured shipping,<br>worldwide</span></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.4"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Hand-authenticated<br>before it ships</span></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.4"><path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 12v5h5"/></svg><span>14-day returns,<br>no restocking fee</span></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.4"><path d="M4 11a8 8 0 0 1 16 0v4"/><path d="M4 11v3a2 2 0 0 0 2 2h1v-6H4z"/><path d="M20 11v3a2 2 0 0 1-2 2h-1v-6h3z"/></svg><span>Concierge sizing<br>&amp; sourcing help</span></div>
     </div>
   </div>
 </section>
 
+<div class="marquee">
+  <div class="marquee-track" id="marqueeTrack">
+    {% for cat in categories %}<span>{{ cat.name }} Atelier</span>{% endfor %}{% for cat in categories %}<span>{{ cat.name }} Atelier</span>{% endfor %}
+  </div>
+</div>
+
 <section class="featured" id="featured" data-reveal>
   <div class="section-head">
     <div>
-      <h2>This Week's Lots</h2>
-      <p class="section-desc">A rotating shortlist, pulled across every category — the pieces our buyers would take home first. Pels Stores curation.</p>
+      <h2>This Week's Selects</h2>
+      <p class="section-desc">A rotating shortlist, pulled across every category — the pieces our own buyers would take home first.</p>
     </div>
-    <div class="count">04 SELECTED • {% if potw %}POTW: {{ potw.name }}{% endif %}</div>
+    <div class="head-right">
+      <span class="result-count">04 IN STOCK</span>
+    </div>
   </div>
-  <div class="lots" id="lotsGrid">
-    {% set featured_products = [] %}
-    {% if potw %}{% set _ = featured_products.append(potw) %}{% endif %}
-    {% for p in products %}
-      {% if not potw or p.id != potw.id %}
-        {% if featured_products|length < 4 %}{% set _ = featured_products.append(p) %}{% endif %}
-      {% endif %}
-    {% endfor %}
-    {% set romans = ['I','II','III','IV'] %}
+  {% set featured_products = [] %}
+  {% if potw %}{% set _ = featured_products.append(potw) %}{% endif %}
+  {% for p in products %}
+    {% if not potw or p.id != potw.id %}
+      {% if featured_products|length < 4 %}{% set _ = featured_products.append(p) %}{% endif %}
+    {% endif %}
+  {% endfor %}
+  {% set romans = ['I','II','III','IV'] %}
+  <div class="shop-grid" id="lotsGrid">
     {% for f in featured_products %}
-    <div class="lot">
-      <div class="lot-num">LOT — {{ romans[loop.index0] }}</div>
-      <div class="lot-icon">
+    {% set stock_state = 'made' if f.is_out_of_stock else ('low' if f.stock_quantity <=5 else 'in') %}
+    {% set stock_label = 'Out of Stock' if f.is_out_of_stock else ('Only ' ~ f.stock_quantity ~ ' left' if f.stock_quantity <=5 else 'In Stock') %}
+    {% set material = f.specs[0].value if f.specs else f.category.name %}
+    <div class="p-card" data-search="{{ f.name|lower }} {{ (f.description or '')|lower }} {{ material|lower }}" data-href="{{ url_for('public.product_detail', slug=f.slug) }}" role="link" tabindex="0" aria-label="View {{ f.name }}">
+      <a href="{{ url_for('public.product_detail', slug=f.slug) }}" class="p-card-link" aria-label="View {{ f.name }}"></a>
+      <div class="p-swatch">
+        <span class="plate-tag">{{ romans[loop.index0] }}</span>
+        <span class="stock-tag {{ stock_state }}">{{ stock_label }}</span>
         {% if f.primary_image %}
-          <img src="{{ url_for('static', filename='uploads/' ~ f.primary_image.filename) }}" alt="{{ f.name }}" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--gold-line)">
+          <img src="{{ url_for('static', filename='uploads/' ~ f.primary_image.filename) }}" alt="{{ f.name }}">
         {% else %}
-          <svg viewBox="0 0 100 100" width="56" height="56"><circle cx="50" cy="50" r="26" fill="none" stroke="var(--gold)" stroke-width="1.3"/><circle cx="50" cy="50" r="18" fill="none" stroke="var(--gold)" stroke-width="1"/></svg>
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="26" fill="none" stroke="var(--gold)" stroke-width="1.3"/><circle cx="50" cy="50" r="18" fill="none" stroke="var(--gold)" stroke-width="1"/></svg>
         {% endif %}
       </div>
-      <div class="lot-name"><a href="{{ url_for('public.product_detail', slug=f.slug) }}" style="color:var(--ivory)">{{ f.name }}</a></div>
-      <div class="lot-meta">{{ f.category.name }} · {{ f.description[:60] if f.description else f.details[:60] if f.details else 'Atelier selected' }}</div>
-      <div class="lot-foot">
-        <span class="price">${{ '%.2f'|format(f.discounted_price) }} {% if f.is_on_discount %}<span class="old" style="color:var(--grey-dim);text-decoration:line-through;font-size:12px">${{ '%.2f'|format(f.price) }}</span>{% endif %}</span>
-        {% if not f.is_out_of_stock %}
-        <form method="post" action="{{ url_for('cart.add_to_cart') }}" style="margin:0"><input type="hidden" name="product_id" value="{{ f.id }}"><input type="hidden" name="quantity" value="1"><button class="add-btn" type="submit">Add to Selection</button></form>
-        {% else %}
-        <span style="font-family:var(--mono);font-size:10px;color:var(--grey-dim)">Out of Stock</span>
-        {% endif %}
+      <div class="p-body">
+        <div class="p-name" style="color:var(--ivory)">{{ f.name }}</div>
+        <div class="p-desc">{{ (f.description[:46] if f.description else (f.details[:46] if f.details else 'Atelier selected')) }}{% if f.category %} · {{ f.category.name }}{% endif %}</div>
+        <div class="p-material">{{ material }}</div>
+        <div class="p-spacer"></div>
+        <div class="p-foot">
+          <span class="p-price">${{ '%.2f'|format(f.discounted_price) }} {% if f.is_on_discount %}<span style="color:var(--grey-dim);text-decoration:line-through;font-size:11px">${{ '%.2f'|format(f.price) }}</span>{% endif %}</span>
+          {% if not f.is_out_of_stock %}
+          <div class="qty-holder" data-name="{{ f.name }}" data-cat="{{ f.category.name }}" data-price="{{ f.discounted_price }}" data-icon="ring">
+            <form method="post" action="{{ url_for('cart.add_to_cart') }}" style="margin:0"><input type="hidden" name="product_id" value="{{ f.id }}"><input type="hidden" name="quantity" value="1"><button class="add-btn" type="submit" data-stop-nav>Add to Cart</button></form>
+          </div>
+          {% else %}
+          <span style="font-family:var(--mono);font-size:10.5px;color:var(--grey-dim);border:1px solid var(--gold-line);padding:6px 10px;text-transform:uppercase">Out</span>
+          {% endif %}
+        </div>
       </div>
     </div>
     {% endfor %}
@@ -76,7 +97,7 @@
   {% set roman_list = ['I','II','III','IV','V','VI','VII','VIII','IX','X'] %}
   {% set icon_map = {'Clothings':'coat','Home Appliances':'lamp','Office Ware':'art','Bags':'bag','Accessories':'ring','School Tools':'art','Electronics':'watch','Baby Products':'bottle','Others':'decanter'} %}
   {% for cat in categories %}
-  <section class="cat-section" id="{{ cat.slug }}" data-reveal>
+  <section class="cat-section" id="{{ cat.slug }}" data-reveal data-search-target>
     <div class="cat-head">
       <div class="cat-icon-wrap">
         {% if cat.products and cat.products[0].primary_image %}
@@ -92,29 +113,55 @@
       </div>
       <a href="{{ url_for('public.index', category=cat.slug) }}" class="btn ghost" style="align-self:center">View Atelier →</a>
     </div>
-    <div class="ledger">
-      {% set row_romans = ['I','II','III','IV','V','VI','VII','VIII','IX','X'] %}
-      {% for p in cat.products[:3] %}
-      <div class="row">
-        <div class="plate-n">{{ row_romans[loop.index0] }}</div>
-        <div>
-          <div class="p-name"><a href="{{ url_for('public.product_detail', slug=p.slug) }}" style="color:var(--ivory)">{{ p.name }}</a></div>
-          <div class="p-desc">{{ p.description[:80] if p.description else p.details[:80] if p.details else 'Hand-finished, small batch' }}</div>
-        </div>
-        <div class="material">{% if p.specs %}{{ p.specs[0].value }}{% else %}{{ p.category.name }}{% endif %}</div>
-        <div class="r-price">${{ '%.2f'|format(p.discounted_price) }}{% if p.is_on_discount %}<div style="font-size:10px;color:var(--grey-dim);text-decoration:line-through">${{ '%.2f'|format(p.price) }}</div>{% endif %}</div>
-        <div style="text-align:right;">
-          {% if not p.is_out_of_stock %}
-          <form method="post" action="{{ url_for('cart.add_to_cart') }}"><input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="quantity" value="1"><button class="add-btn" type="submit">Add to Selection</button></form>
+    <div class="cat-toolbar">
+      <span class="result-count">{{ cat.products|length }} PIECES</span>
+      <select class="sort-select" data-sort-target="{{ cat.slug }}">
+        <option value="default">Sort: Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="name-asc">Name: A–Z</option>
+      </select>
+    </div>
+    <div class="shop-grid" id="grid-{{ cat.slug }}">
+      {% for p in cat.products %}
+      {% set stock_state = 'made' if p.is_out_of_stock else ('low' if p.stock_quantity <=5 else 'in') %}
+      {% set stock_label = 'Out of Stock' if p.is_out_of_stock else ('Only ' ~ p.stock_quantity ~ ' left' if p.stock_quantity <=5 else 'In Stock') %}
+      {% set material = p.specs[0].value if p.specs else p.category.name %}
+      <div class="p-card" data-search="{{ p.name|lower }} {{ (p.description or p.details or '')|lower }} {{ material|lower }}" data-href="{{ url_for('public.product_detail', slug=p.slug) }}" role="link" tabindex="0" aria-label="View {{ p.name }}">
+        <a href="{{ url_for('public.product_detail', slug=p.slug) }}" class="p-card-link" aria-label="View {{ p.name }}"></a>
+        <div class="p-swatch">
+          <span class="plate-tag">{{ loop.index }}</span>
+          <span class="stock-tag {{ stock_state }}">{{ stock_label }}</span>
+          {% if p.primary_image %}
+            <img src="{{ url_for('static', filename='uploads/' ~ p.primary_image.filename) }}" alt="{{ p.name }}">
           {% else %}
-          <span style="font-family:var(--mono);font-size:10px;color:var(--grey-dim)">Out</span>
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="26" fill="none" stroke="var(--gold)" stroke-width="1.3"/></svg>
           {% endif %}
         </div>
+        <div class="p-body">
+          <div class="p-name" style="color:var(--ivory)">{{ p.name }}</div>
+          <div class="p-desc">{{ (p.description[:48] if p.description else (p.details[:48] if p.details else 'Hand-finished, small batch')) }}</div>
+          <div class="p-material">{{ material }}</div>
+          <div class="p-spacer"></div>
+          <div class="p-foot">
+            <span class="p-price">${{ '%.2f'|format(p.discounted_price) }}{% if p.is_on_discount %}<span style="color:var(--grey-dim);text-decoration:line-through;font-size:11px"> ${{ '%.2f'|format(p.price) }}</span>{% endif %}</span>
+            {% if not p.is_out_of_stock %}
+            <div class="qty-holder" data-name="{{ p.name }}" data-cat="{{ cat.name }}" data-price="{{ p.discounted_price }}" data-icon="ring">
+              <form method="post" action="{{ url_for('cart.add_to_cart') }}" style="margin:0"><input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="quantity" value="1"><button class="add-btn" type="submit" data-stop-nav>Add to Cart</button></form>
+            </div>
+            {% else %}
+            <span style="font-family:var(--mono);font-size:10.5px;color:var(--grey-dim);border:1px solid var(--gold-line);padding:6px 10px;text-transform:uppercase">Out</span>
+            {% endif %}
+          </div>
+        </div>
       </div>
-      {% else %}
-      <div class="row"><div class="plate-n">—</div><div><div class="p-name">No lots yet</div><div class="p-desc">This atelier awaits new arrivals.</div></div><div class="material">—</div><div class="r-price">—</div><div></div></div>
       {% endfor %}
     </div>
+    {% if not cat.products %}
+    <div class="no-results" style="display:block">No pieces in this atelier yet.</div>
+    {% else %}
+    <div class="no-results">No pieces in this category match your search.</div>
+    {% endif %}
   </section>
   {% endfor %}
 </div>

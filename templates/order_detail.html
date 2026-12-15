@@ -1,44 +1,111 @@
 {% extends "base.html" %}
-{% block title %}Order #{{ order.id }}{% endblock %}
+{% block title %}Order #{{ order.id }} — Pel's Store Atelier{% endblock %}
 {% block content %}
-<h1 style="color:var(--purple)">Order #{{ order.id }}</h1>
-<div style="display:flex;gap:8px;align-items:center;margin:10px 0">
-  <span style="background:var(--gold);padding:6px 12px;border-radius:8px;font-weight:800">{{ order.status }}</span>
-  <span style="color:var(--muted)">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+<div class="admin-page">
+  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px">
+    <a href="{{ 'javascript:history.back()' }}" onclick="history.back(); return false;" class="btn-outline" style="padding:8px 14px; font-size:11px">← Back</a>
+    <span style="font-family:var(--mono); font-size:11px; color:var(--grey-dim)">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }} • #{{ order.id }}</span>
+    <span style="background:var(--gold); color:var(--void); padding:4px 10px; border-radius:20px; font-family:var(--mono); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em">{{ order.status }}</span>
+  </div>
+
+  <div class="admin-page-head" style="margin-bottom:20px">
+    <div class="eyebrow">Order • {{ order.created_at.strftime('%Y-%m-%d at %H:%M') }}</div>
+    <h1 style="font-family:var(--serif); font-weight:400; color:var(--ivory)">Order #{{ order.id }}</h1>
+    <p style="color:var(--grey); font-size:14px; margin-top:8px">Customer <b style="color:var(--ivory)">{{ order.customer_name }}</b> — ${{ '%.2f'|format(order.total) }} • {{ order.status }}</p>
+  </div>
+
   {% if is_admin_view %}
-  <form method="post" action="{{ url_for('admin.update_order_status', oid=order.id) }}" style="margin-left:auto;display:flex;gap:8px">
-    <select name="status"><option value="pending" {% if order.status=='pending'%}selected{%endif%}>pending</option><option value="confirmed" {%if order.status=='confirmed'%}selected{%endif%}>confirmed</option><option value="shipped" {%if order.status=='shipped'%}selected{%endif%}>shipped</option><option value="cancelled" {%if order.status=='cancelled'%}selected{%endif%}>cancelled</option></select>
-    <button class="btn-purple" style="padding:6px 12px">Update</button>
-  </form>
+  <div class="admin-card" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; padding:14px 18px">
+    <span style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim)">Update status</span>
+    <span style="background:var(--gold); color:var(--void); padding:3px 8px; border-radius:20px; font-family:var(--mono); font-size:11px; font-weight:700; text-transform:uppercase">{{ order.status }}</span>
+    <span style="font-family:var(--mono); font-size:11px; color:var(--grey-dim)">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+    <form method="post" action="{{ url_for('admin.update_order_status', oid=order.id) }}" style="margin-left:auto; display:flex; gap:8px; align-items:center">
+      <select name="status" style="background:var(--void); border:1px solid var(--gold-line); color:var(--ivory); padding:8px 12px; border-radius:2px; font-family:var(--mono); font-size:12px">
+        <option value="pending" {% if order.status=='pending'%}selected{%endif%}>pending</option>
+        <option value="confirmed" {% if order.status=='confirmed'%}selected{%endif%}>confirmed</option>
+        <option value="shipped" {% if order.status=='shipped'%}selected{%endif%}>shipped</option>
+        <option value="cancelled" {% if order.status=='cancelled'%}selected{%endif%}>cancelled</option>
+      </select>
+      <button class="btn-purple" style="padding:8px 14px; font-size:11px">Update</button>
+    </form>
+  </div>
   {% endif %}
-</div>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
-  <div style="background:white;padding:16px;border-radius:12px;border:1px solid var(--border)">
-    <h3 style="color:var(--purple)">Customer</h3>
-    <div>Name: {{ order.customer_name }}</div>
-    <div>Email: {{ order.email }}</div>
-    <div>Phone: {{ order.phone or '—' }}</div>
-    <div>Address: {{ order.shipping_address }}</div>
-    <div>Notes: {{ order.notes or '—' }}</div>
-  </div>
-  <div style="background:white;padding:16px;border-radius:12px;border:1px solid var(--border)">
-    <h3 style="color:var(--purple)">Summary</h3>
-    <div>Subtotal: ${{ '%.2f'|format(order.subtotal) }}</div>
-    <div>Discount: ${{ '%.2f'|format(order.discount_total) }}</div>
-    <div style="font-weight:800;font-size:1.2rem">Total: ${{ '%.2f'|format(order.total) }}</div>
-    <div style="font-size:0.8rem;color:var(--muted)">Structured email sent to business on order creation.</div>
-  </div>
-</div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:20px">
+    <!-- Customer -->
+    <div class="admin-card">
+      <h3>Customer</h3>
+      <div style="display:flex; flex-direction:column; gap:14px">
+        <div>
+          <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">Name</div>
+          <div style="color:var(--ivory); font-weight:600; font-size:14px">{{ order.customer_name }}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+          <div>
+            <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">Email</div>
+            <a href="mailto:{{ order.email }}?subject=Re: Order #{{ order.id }}" style="color:var(--gold); font-size:13px; word-break:break-all">{{ order.email }}</a>
+            <div style="margin-top:6px"><a href="mailto:{{ order.email }}" class="btn-outline" style="padding:6px 12px; font-size:11px">Email →</a></div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px">Phone</div>
+            {% if order.phone %}<a href="tel:{{ order.phone }}" style="color:var(--ivory); font-family:var(--mono); font-size:13px">{{ order.phone }}</a><div style="margin-top:6px"><a href="tel:{{ order.phone }}" class="btn-outline" style="padding:6px 12px; font-size:11px">Call</a></div>{% else %}<span style="color:var(--grey-dim); font-size:13px">—</span>{% endif %}
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:6px">Shipping Address</div>
+          <div style="background:var(--void); border:1px solid var(--gold-line); border-radius:2px; padding:12px 14px; color:var(--ivory); font-size:13.5px; line-height:1.7; white-space:pre-wrap">{{ order.shipping_address }}</div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:6px">Notes</div>
+          {% if order.notes %}<div style="background:var(--void); border:1px solid var(--gold-line); border-radius:2px; padding:12px 14px; color:var(--grey); font-size:13px; line-height:1.6; white-space:pre-wrap">{{ order.notes }}</div>{% else %}<span style="color:var(--grey-dim); font-size:13px">—</span>{% endif %}
+        </div>
+      </div>
+    </div>
 
-<table class="cart-table">
-  <thead><tr><th>Product</th><th>Unit Price</th><th>Qty</th><th>Line Total</th></tr></thead>
-  <tbody>
-    {% for item in order.items %}
-    <tr><td>{{ item.product_name_snapshot }}</td><td>${{ '%.2f'|format(item.unit_price) }}</td><td>{{ item.quantity }}</td><td>${{ '%.2f'|format(item.line_total) }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-<a href="{{ 'javascript:history.back()' }}" class="btn-outline" style="display:inline-block;margin-top:12px">Back</a>
-<style>@media(max-width:700px){ div[style*="grid-template-columns"]{grid-template-columns:1fr !important} }</style>
+    <!-- Summary -->
+    <div class="admin-card">
+      <h3>Summary</h3>
+      <div style="display:flex; flex-direction:column; gap:10px">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <span style="font-family:var(--mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--grey-dim)">Subtotal</span>
+          <span style="font-family:var(--mono); font-size:13px; color:var(--ivory)">${{ '%.2f'|format(order.subtotal) }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <span style="font-family:var(--mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--grey-dim)">Discount</span>
+          <span style="font-family:var(--mono); font-size:13px; color:#6aa68a">- ${{ '%.2f'|format(order.discount_total) }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:12px; border-top:1px solid var(--gold-line); margin-top:4px">
+          <span style="font-family:var(--mono); font-size:10.5px; letter-spacing:0.10em; text-transform:uppercase; color:var(--gold-dim)">Total</span>
+          <span style="font-family:var(--serif); font-size:20px; font-weight:500; color:var(--gold)">${{ '%.2f'|format(order.total) }}</span>
+        </div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--grey-dim); margin-top:8px; line-height:1.5">Structured email sent to business on order creation • Status <span style="color:var(--gold)">{{ order.status }}</span></div>
+      </div>
+      {% if is_admin_view %}
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--gold-line); display:flex; gap:8px; flex-wrap:wrap">
+        <a href="mailto:{{ order.email }}?subject=Re: Order #{{ order.id }} — Pel's Store Atelier" class="btn-gold" style="padding:8px 14px; font-size:11px">Email customer →</a>
+        {% if order.phone %}<a href="tel:{{ order.phone }}" class="btn-outline" style="padding:8px 14px; font-size:11px">Call {{ order.phone }}</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="cart-table">
+      <thead><tr><th>Product</th><th style="text-align:right">Unit Price</th><th style="text-align:center">Qty</th><th style="text-align:right">Line Total</th></tr></thead>
+      <tbody>
+        {% for item in order.items %}
+        <tr>
+          <td style="font-family:var(--serif); font-weight:500; color:var(--ivory)">{{ item.product_name_snapshot }}</td>
+          <td style="text-align:right; font-family:var(--mono); font-size:13px; color:var(--grey)">${{ '%.2f'|format(item.unit_price) }}</td>
+          <td style="text-align:center; font-family:var(--mono); font-size:13px; color:var(--gold-dim)">{{ item.quantity }}</td>
+          <td style="text-align:right; font-family:var(--mono); font-size:13px; font-weight:700; color:var(--gold)">${{ '%.2f'|format(item.line_total) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="font-family:var(--mono); font-size:11px; color:var(--grey-dim); margin-top:10px">{{ order.items|length }} item(s) • Shipping calculated at checkout</p>
+
+  <style>@media(max-width:900px){ div[style*="grid-template-columns"]{grid-template-columns:1fr !important} }</style>
+</div>
 {% endblock %}

@@ -88,8 +88,14 @@ def checkout():
         # clear cart
         CartItem.query.filter_by(user_id=user.id).delete()
         db.session.commit()
+        # reload with items for email rendering (avoid detached relationship after commit)
+        try:
+            from sqlalchemy.orm import joinedload
+            order = db.session.query(Order).options(joinedload(Order.items)).filter_by(id=order.id).one()
+        except Exception:
+            order = Order.query.get(order.id)
 
-        # send emails
+        # send emails (HTML Atelier + plain, distinct business/customer)
         send_order_emails(order)
 
         flash(f'Order #{order.id} placed successfully! A confirmation email has been sent.', 'success')
